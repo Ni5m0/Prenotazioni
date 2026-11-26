@@ -26,6 +26,11 @@ header{display:flex;align-items:center;gap:10px;min-height:56px}
 .back{width:46px;height:46px;border-radius:50%;border:0;background:#1d1a15;color:var(--ink);font-size:22px;flex:none}
 .back:disabled{visibility:hidden}
 header img{height:54px;width:auto}
+header>a{flex:none;display:flex}
+.hnav{margin-left:auto;display:flex;gap:6px}
+.hnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:52px;min-height:50px;padding:4px 8px;border-radius:14px;background:#1d1a15;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:12.5px;font-weight:700}
+.hnav svg{width:20px;height:20px;color:var(--gold)}
+@media(max-width:380px){header img{height:50px}.hnav a{min-width:46px;padding:4px 6px}}
 h1{font-size:26px;line-height:1.12;margin:18px 0 14px;font-stretch:88%}
 .pill{display:flex;align-items:center;justify-content:space-around;gap:4px;border:2px solid var(--line);border-radius:30px;min-height:56px;padding:4px 10px;background:#1a1712}
 .pill button{flex:1;border:0;background:transparent;color:var(--mute);font:inherit;font-weight:700;font-size:16px;min-height:44px;border-radius:22px;white-space:nowrap}
@@ -71,14 +76,24 @@ textarea{min-height:84px;resize:vertical}
 .ok h1{margin-top:6px}
 .sum{background:#1a1712;border:1px solid var(--line);border-radius:14px;padding:16px;margin:18px 0;text-align:left;font-size:18px}
 .foot{font-size:14px;color:#8d846f;text-align:center;margin-top:26px}
+.tile{position:relative}.tile em,.day em{position:absolute;top:-7px;right:-5px;font-style:normal;font-size:11px;font-weight:800;background:#2fbf71;color:#06210f;border-radius:7px;padding:1px 5px;font-stretch:100%}
+.day{position:relative}.day em{top:-5px;right:-3px;font-size:9px;padding:0 3px}
+.tile:disabled{opacity:.3}
+.scb{display:inline-block;background:#2fbf71;color:#06210f;font-weight:800;border-radius:8px;padding:1px 7px;font-size:15px}
+.link{display:block;margin:22px auto 0;border:0;background:transparent;color:var(--gold);font:inherit;font-weight:700;font-size:16px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.mvb{background:#1d1a15;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:15px;color:#e6dcc8}
+select{display:block;width:100%;margin-top:6px;min-height:54px;border-radius:12px;border:1px solid var(--line);background:#1a1712;color:#fff;padding:10px 14px;font:inherit;font-size:17px}
+input[type=date]{color-scheme:dark}
 @media(max-width:380px){.pill button{font-size:14px}.day{font-size:17px}.tile{font-size:19px}}
 </style>
 </head>
 <body>
 <main>
-  <header><button class="back" id="back" aria-label="Indietro" disabled>‹</button><img src="logo.png" alt="Black-Out · Handmade food & mixology cocktail"></header>
+  <header><button class="back" id="back" aria-label="Indietro" disabled>‹</button><a href="./" aria-label="Home Black-Out"><img src="logo.png" alt="Black-Out · Handmade food &amp; mixology cocktail"></a>
+    <nav class="hnav"><a href="https://www.leggimenu.it/menu/black-out" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 3h11l3 3v15H5z"/><path d="M9 9h7M9 13h7M9 17h4"/></svg>Menù</a><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Info</a></nav></header>
   <div id="flow">
     <h1 id="title">Scegli il giorno</h1>
+    <p class="mvb" id="mvBan" hidden></p>
     <nav class="pill" aria-label="Passaggi">
       <button data-go="0" id="pD">Giorno</button><i></i>
       <button data-go="1" id="pT">Orario</button><i></i>
@@ -89,6 +104,7 @@ textarea{min-height:84px;resize:vertical}
       <div class="cal-h"><button id="mPrev" aria-label="Mese precedente">‹</button><b id="mName"></b><button id="mNext" aria-label="Mese successivo">›</button></div>
       <div class="grid7" id="dows"></div>
       <div class="grid7" id="days" style="margin-top:6px"></div>
+      <button class="link" id="mvOpen" type="button">Hai già prenotato? Sposta o annulla</button>
     </section>
     <section id="s1" hidden>
       <p class="svc">CENA</p>
@@ -98,6 +114,7 @@ textarea{min-height:84px;resize:vertical}
     <section id="s2" hidden>
       <div class="grid4" id="ppl" style="margin-top:18px"></div>
       <button class="more" id="pMore">+ più persone</button>
+      <p class="msg" id="pLim" hidden></p>
     </section>
     <section id="s3" hidden>
       <form id="f" novalidate autocomplete="on">
@@ -109,6 +126,7 @@ textarea{min-height:84px;resize:vertical}
           <label class="opt"><input type="radio" name="mode" value="online" checked><span><b id="mOnT">Conferma online</b><small id="mOnS">Il tavolo è confermato subito.</small></span></label>
           <label class="opt"><input type="radio" name="mode" value="wa"><span><b>Prenota su WhatsApp</b><small>Si apre WhatsApp con la prenotazione già scritta.</small></span></label>
         </fieldset>
+        <p class="info" id="info2" hidden></p>
         <p class="info" id="info"></p>
         <label class="chk"><input type="checkbox" id="ok"><span>Accetto che nome e numero vengano usati solo per gestire questa prenotazione.</span></label>
         <p class="err" id="err" role="alert"></p>
@@ -116,6 +134,23 @@ textarea{min-height:84px;resize:vertical}
       </form>
     </section>
   </div>
+  <section id="mv" hidden>
+    <h1>Sposta o annulla</h1>
+    <p style="color:var(--mute);margin:0">Inserisci i dati della prenotazione che hai già fatto.</p>
+    <form id="mvF" novalidate>
+      <label>Nome e cognome<input id="mvName" autocomplete="name" maxlength="50"></label>
+      <label>Cellulare usato per prenotare<input id="mvPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="es. 333 1234567"></label>
+      <label>Giorno della prenotazione<input id="mvDate" type="date"></label>
+      <label>Orario della prenotazione<select id="mvTime"></select></label>
+      <fieldset class="mode"><legend>Cosa vuoi fare?</legend>
+        <label class="opt"><input type="radio" name="mva" value="sposta" checked><span><b>Spostarla</b><small>Scegli il nuovo giorno, orario e persone.</small></span></label>
+        <label class="opt"><input type="radio" name="mva" value="annulla"><span><b>Annullarla</b><small>Liberi il tavolo per altri clienti.</small></span></label>
+      </fieldset>
+      <p class="err" id="mvErr" role="alert"></p>
+      <button class="btn" id="mvGo">CONTINUA</button>
+      <button class="link" type="button" id="mvBack" style="margin-top:0">Torna alla prenotazione</button>
+    </form>
+  </section>
   <section id="done" class="ok" hidden>
     <h1 id="dTitle">Richiesta inviata!</h1>
     <p id="dText">Grazie, ti scriviamo su WhatsApp per confermare il tavolo.</p>
@@ -139,14 +174,19 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const src=({google:'Google',whatsapp:'WhatsApp',wa:'WhatsApp',instagram:'Instagram',ig:'Instagram',facebook:'Facebook',fb:'Facebook'})[(new URLSearchParams(location.search).get('da')||'').toLowerCase()]||'Sito';
 const NTFY='blackout-fxkjxsf4dm1k'; // canale notifiche (app ntfy)
 const WA_NUM='393275406999'; // numero WhatsApp del locale, es. '393331234567' (vuoto = nascosto)
-let TIMES=['19:00','19:30','20:00','20:30','21:00','21:30','22:00','22:30'],cal={chiusoSett:[1],giorni:{},autoMax:6,soloRichSett:[6]},occ={};
+let TIMES=['19:00','19:30','20:00','20:30','21:00','21:30','22:00','22:30'],cal={chiusoSett:[1],giorni:{},autoMax:6,soloRichSett:[6],autoSett:null,maxOra:{},sconti:[]},occ={},occC={},moving=null;
 const now=new Date(),today=iso(now),maxD=new Date(now);maxD.setDate(maxD.getDate()+60);const max=iso(maxD);
 let step=0,date='',time='',people=0,month=new Date(now.getFullYear(),now.getMonth(),1),morePpl=false;
 
 function dayState(d){const g=cal.giorni[d]||{},dw=pd(d).getDay(),wk=cal.chiusoSett.includes(dw);return{closed:g.chiuso!==undefined?!!g.chiuso:wk,solo:g.solo!==undefined?!!g.solo:cal.soloRichSett.includes(dw),offline:!!g.offline,off:Array.isArray(g.slotOff)?g.slotOff:[]}}
-const canAuto=()=>date&&time&&people&&!dayState(date).solo&&people<=cal.autoMax&&((occ[date]&&occ[date][time]!==undefined)?occ[date][time]>=people:true);
+const numOk=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(+v);
+function autoFor(d){const st=dayState(d);if(st.closed||st.solo)return 0;const v=cal.autoSett&&cal.autoSett[pd(d).getDay()];return numOk(v)&&+v>0?+v:cal.autoMax}
+function maxFor(d,t){const g=cal.giorni[d]||{};const v=g.max&&numOk(g.max[t])?g.max[t]:(cal.maxOra||{})[t];return numOk(v)?+v:Infinity}
+const left=(d,t)=>maxFor(d,t)-((occC[d]&&+occC[d][t])||0);
+function scontoFor(d,t){if(!d||!t)return 0;const dw=pd(d).getDay();let p=0;for(const x of cal.sconti||[])if((x.g||[]).includes(dw)&&(x.o||[]).includes(t))p=Math.max(p,+x.p||0);return p}
+const canAuto=()=>date&&time&&people&&people<=autoFor(date)&&people<=left(date,time)&&((occ[date]&&occ[date][time]!==undefined)?occ[date][time]>=people:true);
 let mode='online';
-function timesFor(d){const st=dayState(d);if(st.closed||st.offline)return[];const m=now.getHours()*60+now.getMinutes();return TIMES.filter(t=>!st.off.includes(t)&&!(d===today&&+t.slice(0,2)*60+ +t.slice(3)<m+30))}
+function timesFor(d){const st=dayState(d);if(st.closed||st.offline)return[];const m=now.getHours()*60+now.getMinutes();return TIMES.filter(t=>!st.off.includes(t)&&left(d,t)>=1&&!(d===today&&+t.slice(0,2)*60+ +t.slice(3)<m+30))}
 const dayOk=d=>d>=today&&d<=max&&timesFor(d).length>0;
 
 function renderCal(){
@@ -154,13 +194,16 @@ function renderCal(){
   const lead=(month.getDay()+6)%7,dim=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
   let h='';for(let i=0;i<lead;i++)h+='<button class="day out" disabled tabindex="-1"></button>';
   for(let n=1;n<=dim;n++){const d=iso(new Date(month.getFullYear(),month.getMonth(),n)),ok=dayOk(d),st=dayState(d);
-    h+=`<button class="day${d===date?' sel':''}" data-d="${d}" ${ok?'':'disabled'} aria-label="${GG[pd(d).getDay()]} ${n} ${MM[month.getMonth()]}${ok?'':', non disponibile'}">${n}${d>=today&&d<=max&&st.closed?'<small>chiuso</small>':''}</button>`}
+    const dsc=ok?Math.max(0,...timesFor(d).map(t=>scontoFor(d,t))):0;
+    h+=`<button class="day${d===date?' sel':''}" data-d="${d}" ${ok?'':'disabled'} aria-label="${GG[pd(d).getDay()]} ${n} ${MM[month.getMonth()]}${ok?'':', non disponibile'}">${n}${d>=today&&d<=max&&st.closed?'<small>chiuso</small>':''}${dsc?`<em>-${dsc}%</em>`:''}</button>`}
   $('#days').innerHTML=h;
   $('#mPrev').disabled=month<=new Date(now.getFullYear(),now.getMonth(),1);
   $('#mNext').disabled=new Date(month.getFullYear(),month.getMonth()+1,1)>maxD;
 }
-function renderTimes(){const t=timesFor(date);$('#times').innerHTML=t.map(x=>`<button class="tile${x===time?' sel':''}" data-t="${x}">${x}</button>`).join('');$('#noTimes').hidden=t.length>0}
-function renderPpl(){const n=morePpl?40:8;$('#ppl').innerHTML=Array.from({length:n},(_,i)=>i+1).map(k=>`<button class="tile${k===people?' sel':''}" data-p="${k}">${k}</button>`).join('');$('#pMore').hidden=morePpl}
+function renderTimes(){const t=timesFor(date);$('#times').innerHTML=t.map(x=>{const sc=scontoFor(date,x);return `<button class="tile${x===time?' sel':''}" data-t="${x}" aria-label="${x}${sc?', sconto '+sc+'%':''}">${x}${sc?`<em>-${sc}%</em>`:''}</button>`}).join('');$('#noTimes').hidden=t.length>0}
+function renderPpl(){const L=left(date,time),n=Math.min(morePpl?40:8,L);$('#ppl').innerHTML=Array.from({length:Math.max(0,n)},(_,i)=>i+1).map(k=>`<button class="tile${k===people?' sel':''}" data-p="${k}">${k}</button>`).join('');$('#pMore').hidden=morePpl||L<=8;
+  $('#pLim').hidden=L>=40||L>8&&!morePpl;$('#pLim').textContent=`Alle ${time} ci sono posti online per massimo ${L} ${L===1?'persona':'persone'}. Per gruppi più grandi scegli un altro orario${WA_NUM?' o scrivici su WhatsApp':''}.`;if(people>L)people=0}
+const fmtD=d=>{const x=pd(d);return GG[x.getDay()]+' '+x.getDate()+' '+MM[x.getMonth()]};
 const TITLES=['Scegli il giorno','Scegli l’orario','Quante persone?','I tuoi dati'];
 function go(s){
   if(s>=1&&!date)s=0;if(s>=2&&!time)s=1;if(s>=3&&!people)s=2;
@@ -169,9 +212,9 @@ function go(s){
   $('#back').disabled=s===0;
   const d=date?pd(date):null;
   $('#pD').textContent=d?GG[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MM[d.getMonth()].slice(0,3):'Giorno';
-  $('#pT').textContent=time||'Orario';$('#pP').textContent=people?people+' pers.':'Persone';
+  $('#pT').textContent=time||'Orario';$('#mvBan').hidden=!moving;if(moving)$('#mvBan').innerHTML=`Stai spostando la prenotazione del <b>${esc(fmtD(moving.date))}${moving.time?' alle '+moving.time:''}</b>: scegli ${s===0?'il nuovo giorno':s===1?'il nuovo orario':s===2?'le persone':'e conferma'}.`;$('#pP').textContent=people?people+' pers.':'Persone';
   ['pD','pT','pP','pF'].forEach((id,i)=>{$('#'+id).className=i===s?'cur':(i<s?'done':'')});
-  if(s===0)renderCal();if(s===1)renderTimes();if(s===2)renderPpl();if(s===3)renderMode();
+  if(s===0)renderCal();if(s===1){renderTimes();refreshOcc()}if(s===2)renderPpl();if(s===3)renderMode();
   scrollTo({top:0});
 }
 $('#dows').innerHTML=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map(x=>`<div class="dow">${x}</div>`).join('');
@@ -182,13 +225,15 @@ $('#pMore').addEventListener('click',()=>{morePpl=true;renderPpl()});
 $('#mPrev').addEventListener('click',()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);renderCal()});
 $('#mNext').addEventListener('click',()=>{month=new Date(month.getFullYear(),month.getMonth()+1,1);renderCal()});
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.go)));
-$('#back').addEventListener('click',()=>go(Math.max(0,step-1)));
+$('#back').addEventListener('click',()=>{if(!$('#mv').hidden){moving=null;mvClose();return}go(Math.max(0,step-1))});
 function renderMode(){
-  const a=canAuto();
+  const a=canAuto(),sc=scontoFor(date,time);
+  $('#info2')&&($('#info2').innerHTML=sc?`<span class="scb">-${sc}%</span> Sconto online per questa prenotazione`:'');$('#info2').hidden=!sc;
+  document.querySelector('.mode').hidden=!!moving;if(moving)mode='online';
   $('#mOnT').textContent=a?'Conferma online':'Richiesta online';
-  $('#mOnS').textContent=a?'Il tavolo è confermato subito.':(people>cal.autoMax?`Per gruppi oltre ${cal.autoMax} persone ti confermiamo noi su WhatsApp.`:'Per questo giorno e orario ti confermiamo noi su WhatsApp.');
+  $('#mOnS').textContent=a?'Il tavolo è confermato subito.':(autoFor(date)&&people>autoFor(date)?`Per gruppi oltre ${autoFor(date)} persone ti confermiamo noi su WhatsApp.`:'Per questo giorno e orario ti confermiamo noi su WhatsApp.');
   const waOpt=document.querySelector('input[name=mode][value=wa]').closest('label');waOpt.hidden=!WA_NUM;if(!WA_NUM)mode='online';
-  $('#send').textContent=mode==='wa'?'PRENOTA SU WHATSAPP':a?'CONFERMA PRENOTAZIONE':'INVIA RICHIESTA';
+  $('#send').textContent=moving?(a?'CONFERMA LO SPOSTAMENTO':'INVIA RICHIESTA DI SPOSTAMENTO'):mode==='wa'?'PRENOTA SU WHATSAPP':a?'CONFERMA PRENOTAZIONE':'INVIA RICHIESTA';
   $('#info').textContent=mode==='wa'?'Dopo il tocco premi Invia su WhatsApp per completare.':a?'':'La prenotazione sarà valida dopo il nostro messaggio di conferma.';
 }
 document.querySelectorAll('input[name=mode]').forEach(x=>x.addEventListener('change',()=>{mode=x.value;renderMode()}));
@@ -196,9 +241,9 @@ go(0);
 
 let fs,F;
 async function db(){if(fs)return fs;const {initializeApp}=await import(V+'firebase-app.js');F=await import(V+'firebase-firestore.js');fs=F.getFirestore(initializeApp(firebaseConfig));return fs}
-db().then(async()=>{const s=await F.getDoc(F.doc(fs,'pubblico/calendario'));if(s.exists()){const d=s.data();if(Array.isArray(d.chiusoSett))cal.chiusoSett=d.chiusoSett.map(Number);if(d.giorni&&typeof d.giorni==='object')cal.giorni=d.giorni;if(Array.isArray(d.orari)&&d.orari.length)TIMES=d.orari.map(String);if(Number.isFinite(+d.autoMax))cal.autoMax=+d.autoMax;if(Array.isArray(d.soloRichSett))cal.soloRichSett=d.soloRichSett.map(Number)}
-  try{const o=await F.getDoc(F.doc(fs,'pubblico/occupazione'));if(o.exists()&&o.data().d)occ=o.data().d}catch(_){}
-  if(step===0)renderCal();if(step===3)renderMode()}).catch(()=>{});
+db().then(async()=>{const s=await F.getDoc(F.doc(fs,'pubblico/calendario'));if(s.exists()){const d=s.data();if(Array.isArray(d.chiusoSett))cal.chiusoSett=d.chiusoSett.map(Number);if(d.giorni&&typeof d.giorni==='object')cal.giorni=d.giorni;if(Array.isArray(d.orari)&&d.orari.length)TIMES=d.orari.map(String);if(Number.isFinite(+d.autoMax))cal.autoMax=+d.autoMax;if(Array.isArray(d.soloRichSett))cal.soloRichSett=d.soloRichSett.map(Number);if(d.autoSett&&typeof d.autoSett==='object')cal.autoSett=d.autoSett;if(d.maxOra&&typeof d.maxOra==='object')cal.maxOra=d.maxOra;if(Array.isArray(d.sconti))cal.sconti=d.sconti}
+  try{const o=await F.getDoc(F.doc(fs,'pubblico/occupazione'));if(o.exists()&&o.data().d)occ=o.data().d;if(o.exists()&&o.data().c)occC=o.data().c}catch(_){}
+  if(step===0)renderCal();if(step===1)renderTimes();if(step===2)renderPpl();if(step===3)renderMode();mvTimes()}).catch(()=>{});
 
 $('#f').addEventListener('submit',async e=>{
   e.preventDefault();const err=$('#err');err.textContent='';
@@ -213,19 +258,40 @@ $('#f').addEventListener('submit',async e=>{
   const b=$('#send');b.disabled=true;b.textContent='INVIO…';
   try{
     await db();
-    await F.addDoc(F.collection(fs,'richieste'),{name,phone,people,date,time,notes,source:mode==='wa'?'WhatsApp':src,stato:'nuova',auto,createdAt:F.serverTimestamp()});
-    const d=pd(date),txt=`${name} · ${people} pers. · ${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]} alle ${time}${notes?' · '+notes:''} (${src})`;
-    try{fetch('https://ntfy.sh/'+NTFY+'?'+new URLSearchParams({title:auto?'Prenotazione online confermata':'Nuova richiesta da confermare',tags:'bell',priority:'high',click:new URL('./',location.href).href}),{method:'POST',body:txt,mode:'no-cors'}).catch(()=>{})}catch(_){}
-    $('#dTitle').textContent=mode==='wa'?'Quasi fatto!':auto?'Prenotazione confermata!':'Richiesta inviata!';
-    $('#dText').textContent=mode==='wa'?'Manca solo un passaggio.':auto?'Ti aspettiamo! Per modifiche o disdette scrivici su WhatsApp.':'Grazie! Ti confermiamo il tavolo su WhatsApp il prima possibile.';
-    if(WA_NUM){const msg=`Ciao Black-Out! Vorrei prenotare un tavolo:\nNome: ${name}\nGiorno: ${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]}\nOrario: ${time}\nPersone: ${people}${notes?'\nNote: '+notes:''}`;
+    const sNotes=moving?('DA:'+moving.date+(moving.time?' '+moving.time:'')+' '+notes).trim().slice(0,250):notes;
+    await F.addDoc(F.collection(fs,'richieste'),{name,phone,people,date,time,notes:sNotes,source:moving?'Spostamento':mode==='wa'?'WhatsApp':src,stato:'nuova',auto,createdAt:F.serverTimestamp()});
+    const sc=scontoFor(date,time),d=pd(date),txt=`${moving?'SPOSTA da '+fmtD(moving.date)+(moving.time?' '+moving.time:'')+' → ':''}${name} · ${people} pers. · ${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]} alle ${time}${notes?' · '+notes:''} (${src})`;
+    try{fetch('https://ntfy.sh/'+NTFY+'?'+new URLSearchParams({title:moving?(auto?'Spostamento automatico':'Spostamento da confermare'):auto?'Prenotazione online confermata':'Nuova richiesta da confermare',tags:'bell',priority:'high',click:new URL('./gestionaleinterno',location.href).href}),{method:'POST',body:txt,mode:'no-cors'}).catch(()=>{})}catch(_){}
+    $('#dTitle').textContent=moving?(auto?'Spostamento inviato!':'Richiesta di spostamento inviata!'):mode==='wa'?'Quasi fatto!':auto?'Prenotazione confermata!':'Richiesta inviata!';
+    $('#dText').textContent=moving?(auto?'C\'è posto: la tua prenotazione viene spostata in automatico. Se qualcosa non torna ti scriviamo su WhatsApp.':'Ti confermiamo lo spostamento su WhatsApp il prima possibile. Fino ad allora resta valida la prenotazione di prima.'):mode==='wa'?'Manca solo un passaggio.':auto?'Ti aspettiamo! Per spostarla o annullarla torna su questa pagina.':'Grazie! Ti confermiamo il tavolo su WhatsApp il prima possibile.';
+    if(WA_NUM){const msg=`Ciao Black-Out! Vorrei prenotare un tavolo${sc?' (sconto online -'+sc+'%)':''}:\nNome: ${name}\nGiorno: ${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]}\nOrario: ${time}\nPersone: ${people}${notes?'\nNote: '+notes:''}`;
       const u='https://wa.me/'+WA_NUM+'?text='+encodeURIComponent(msg);$('#wa').href=u;$('#wa').hidden=mode!=='wa';$('#waTip').hidden=mode!=='wa';if(mode==='wa')setTimeout(()=>{location.href=u},400)}
-    $('#sum').innerHTML=`<b>${esc(name)}</b><br>${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]} · ${time} · ${people} ${people===1?'persona':'persone'}${notes?'<br><span style="color:#a79e8b">'+esc(notes)+'</span>':''}`;
+    $('#sum').innerHTML=`<b>${esc(name)}</b><br>${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]} · ${time} · ${people} ${people===1?'persona':'persone'}${sc?'<br><span class="scb">-'+sc+'%</span> sconto online':''}${notes?'<br><span style="color:#a79e8b">'+esc(notes)+'</span>':''}`;
+    moving=null;
     $('#flow').hidden=true;$('#back').disabled=true;$('#done').hidden=false;scrollTo({top:0});
   }catch(x){err.textContent='Invio non riuscito, riprova tra poco.'}
   finally{b.disabled=false;renderMode()}
 });
-$('#again').addEventListener('click',()=>{$('#f').reset();mode='online';date='';time='';people=0;morePpl=false;$('#done').hidden=true;$('#flow').hidden=false;go(0)});
+async function refreshOcc(){try{if(!fs)return;const o=await F.getDoc(F.doc(fs,'pubblico/occupazione'));if(o.exists()){occ=o.data().d||{};occC=o.data().c||{}}if(step===1)renderTimes();if(step===2)renderPpl()}catch(_){}}
+function mvTimes(){$('#mvTime').innerHTML='<option value="">Non ricordo</option>'+TIMES.map(t=>`<option>${t}</option>`).join('')}
+mvTimes();$('#mvDate').min=today;
+$('#mvOpen').addEventListener('click',()=>{$('#flow').hidden=true;$('#mv').hidden=false;$('#back').disabled=false;$('#mvErr').textContent='';$('#mvName').value=$('#mvName').value||$('#name').value;scrollTo({top:0})});
+function mvClose(){$('#mv').hidden=true;$('#flow').hidden=false;go(step)}
+$('#mvBack').addEventListener('click',()=>{moving=null;mvClose()});
+$('#mvF').addEventListener('submit',async e=>{e.preventDefault();const er=$('#mvErr');er.textContent='';
+  const name=$('#mvName').value.trim().replace(/\s+/g,' '),phone=$('#mvPhone').value.trim(),od=$('#mvDate').value,ot=$('#mvTime').value,act=document.querySelector('input[name=mva]:checked').value;
+  if(name.length<2)return er.textContent='Scrivi il nome usato per prenotare.';
+  if(phone.replace(/\D/g,'').length<8)return er.textContent='Scrivi il cellulare usato per prenotare.';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(od)||od<today)return er.textContent='Scegli il giorno della prenotazione.';
+  if(act==='sposta'){moving={date:od,time:ot};$('#name').value=name;$('#phone').value=phone;date='';time='';people=0;morePpl=false;mvClose();go(0);return}
+  const b=$('#mvGo');b.disabled=true;b.textContent='INVIO…';
+  try{await db();await F.addDoc(F.collection(fs,'richieste'),{name,phone,people:1,date:od,time:ot||'00:00',notes:'',source:'Disdetta',stato:'nuova',auto:true,createdAt:F.serverTimestamp()});
+    try{fetch('https://ntfy.sh/'+NTFY+'?'+new URLSearchParams({title:'Disdetta online',tags:'x',priority:'high',click:new URL('./gestionaleinterno',location.href).href}),{method:'POST',body:`${name} · ${fmtD(od)}${ot?' '+ot:''} · ${phone}`,mode:'no-cors'}).catch(()=>{})}catch(_){}
+    $('#dTitle').textContent='Disdetta inviata';$('#dText').textContent='Grazie per averci avvisato: liberiamo il tavolo. Se non troviamo la prenotazione ti scriviamo su WhatsApp.';
+    $('#sum').innerHTML=`<b>${esc(name)}</b><br>${fmtD(od)}${ot?' · '+ot:''}`;$('#wa').hidden=true;$('#waTip').hidden=true;
+    $('#mv').hidden=true;$('#done').hidden=false;$('#back').disabled=true;$('#mvF').reset();scrollTo({top:0})
+  }catch(x){er.textContent='Invio non riuscito, riprova tra poco.'}finally{b.disabled=false;b.textContent='CONTINUA'}});
+$('#again').addEventListener('click',()=>{moving=null;$('#f').reset();mode='online';date='';time='';people=0;morePpl=false;$('#done').hidden=true;$('#flow').hidden=false;go(0)});
 </script>
 </body>
 </html>
