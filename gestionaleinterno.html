@@ -632,7 +632,7 @@ const GG=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sa
 const MM=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const fmtLong=s=>{const d=parse(s);return GG[d.getDay()]+' '+d.getDate()+' '+MM[d.getMonth()]};
 const fmtShort=s=>{const d=parse(s);return GG[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MM[d.getMonth()].slice(0,3)};
-const SRC=['Telefono','WhatsApp','TheFork','Google','Sito','Instagram','Facebook','Di persona','Altro'];
+const SRC=['Telefono','WhatsApp','TheFork','Google','Sito','Instagram','Facebook','Meta','ChatGPT','TikTok','Di persona','Altro'];
 const STS=[['confermata','Prenotato','#e3c84a'],['parziale','Arrivo parziale','#8fd3f4'],['arrivata','Arrivato','#22c7d6'],['tavolo','Al tavolo','#a98ee0'],['conto','Conto','#c8b3a0'],['liberato','Liberato','#b9b9b9'],['noshow','Mancata presentazione','#d93a2b'],['cancellata','Cancellata','#8a8a8a']];
 const STL=Object.fromEntries(STS.map(x=>[x[0],x[1]])),STC=Object.fromEntries(STS.map(x=>[x[0],x[2]]));
 const ST={...STL,confermata:''};
@@ -869,7 +869,7 @@ function openForm(id,pre){
   const b=id?getB(id):{name:'',phone:'',people:2,date:sel,time:cfg.turni[0]||'20:00',table:'',source:'Telefono',status:'confermata',notes:'',...(pre||{})};
   $('#fTitle').textContent=id?'Modifica prenotazione':'Nuova prenotazione';
   $('#fName').value=b.name||'';$('#fPhone').value=b.phone||'';$('#fPeople').value=b.people||2;$('#fDate').value=b.date||sel;$('#fTime').value=b.time||'';
-  fSel=new Set(id?manualIds(b):[]);tchips();$('#fSource').value=SRC.includes(b.source)?b.source:'Altro';$('#fStatus').value=b.status||'confermata';$('#fNotes').value=b.notes||'';$('#fSconto').value=b.sconto||'';
+  fSel=new Set(id?manualIds(b):[]);tchips();{const fs=$('#fSource');fs.querySelectorAll('[data-x]').forEach(o=>o.remove());if(b.source&&!SRC.includes(b.source)){const o=document.createElement('option');o.value=o.textContent=b.source;o.dataset.x=1;fs.append(o)}fs.value=b.source||'Telefono'}$('#fStatus').value=b.status||'confermata';$('#fNotes').value=b.notes||'';$('#fSconto').value=b.sconto||'';
   $('#fDel').hidden=!id;$('#fDel').textContent='Elimina';
   chips();hint();fillCliList();cliInfo();$('#sheet').classList.add('open');setTimeout(()=>$('#fName').focus(),50);
 }

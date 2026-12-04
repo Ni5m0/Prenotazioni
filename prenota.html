@@ -171,7 +171,7 @@ const pd=s=>new Date(s+'T12:00');
 const GG=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
 const MM=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const src=({google:'Google',whatsapp:'WhatsApp',wa:'WhatsApp',instagram:'Instagram',ig:'Instagram',facebook:'Facebook',fb:'Facebook'})[(new URLSearchParams(location.search).get('da')||'').toLowerCase()]||'Sito';
+const src=({google:'Google',whatsapp:'WhatsApp',wa:'WhatsApp',instagram:'Instagram',ig:'Instagram',facebook:'Facebook',fb:'Facebook',gpt:'ChatGPT',chatgpt:'ChatGPT',meta:'Meta',ads:'Meta',meta:'Meta',tiktok:'TikTok',tt:'TikTok'})[(new URLSearchParams(location.search).get('da')||'').toLowerCase()]||(d=>/^[a-z0-9_-]{2,18}$/i.test(d)?d[0].toUpperCase()+d.slice(1):'Sito')(new URLSearchParams(location.search).get('da')||'');
 const NTFY='blackout-fxkjxsf4dm1k'; // canale notifiche (app ntfy)
 const WA_NUM='393275406999'; // numero WhatsApp del locale, es. '393331234567' (vuoto = nascosto)
 let TIMES=['19:00','19:30','20:00','20:30','21:00','21:30','22:00','22:30'],cal={chiusoSett:[1],giorni:{},autoMax:6,soloRichSett:[6],autoSett:null,maxOra:{},sconti:[]},occ={},occC={},moving=null;
