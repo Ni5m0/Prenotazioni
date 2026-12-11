@@ -775,6 +775,8 @@ function autoFor(d){const st=dayState(d);if(st.closed||st.solo)return 0;const v=
 function maxFor(d,t){const g=cal.giorni[d]||{};const v=g.max&&numOk(g.max[t])?g.max[t]:(cal.maxOra||{})[t];return numOk(v)?+v:Infinity}
 function scontoFor(d,t){if(!d||!t)return 0;const dw=parse(d).getDay();let p=0;for(const x of cal.sconti||[])if((x.g||[]).includes(dw)&&(x.o||[]).includes(t))p=Math.max(p,+x.p||0);return p}
 const scTxt=p=>p?'-'+p+'%':'';
+function scontoNota(d,t){if(!d||!t)return '';const dw=parse(d).getDay();let b=null;for(const x of cal.sconti||[])if((x.g||[]).includes(dw)&&(x.o||[]).includes(t)&&(!b||+x.p>+b.p))b=x;return b&&b.n?String(b.n):''}
+const scNotes=(r)=>{const p=scontoFor(r.date,r.time),n=scontoNota(r.date,r.time);return [r.notes||'',p&&n?`Sconto -${p}%: ${n}`:''].filter(Boolean).join(' · ')};
 const rKind=r=>r.source==='Spostamento'?'sposta':r.source==='Disdetta'?'disdici':'nuova';
 let reqs=[];
 const last9=ph=>String(ph||'').replace(/\D/g,'').slice(-9);
@@ -786,7 +788,7 @@ async function saveCal(next){
 }
 function setDay(d,patch){const g={...(cal.giorni[d]||{}),...patch};for(const k in g)if(g[k]===null)delete g[k];return saveCal({...cal,giorni:{...cal.giorni,[d]:g}})}
 function svcExtra(st){const g=cal.giorni[sel]||{},sc=cal.orari.filter(t=>scontoFor(sel,t));
-  return `${sc.length?`<p class="svsc">Sconti online oggi: ${sc.map(t=>`${esc(t)} <b>${scTxt(scontoFor(sel,t))}</b>`).join(' · ')}</p>`:''}<details class="mx"${g.max&&Object.keys(g.max).length?' open':''}><summary>Massimo persone online per orario (solo questo giorno)</summary>
+  return `${sc.length?`<p class="svsc">Sconti online oggi: ${sc.map(t=>`${esc(t)} <b>${scTxt(scontoFor(sel,t))}</b>`).join(' · ')}${scontoNota(sel,sc[0])?`<br><small>${esc(scontoNota(sel,sc[0]))}</small>`:''}</p>`:''}<details class="mx"${g.max&&Object.keys(g.max).length?' open':''}><summary>Massimo persone online per orario (solo questo giorno)</summary>
   <div class="agrid">${cal.orari.map(t=>{const m=maxFor(sel,t),b=bookedAt(sel,t);return `<label>${esc(t)} <small>${b}${m<Infinity?'/'+m:''} pers.</small><input type="number" min="0" max="99" inputmode="numeric" data-mx="${esc(t)}" value="${g.max&&numOk(g.max[t])?g.max[t]:''}" placeholder="${numOk((cal.maxOra||{})[t])?cal.maxOra[t]:'—'}"></label>`}).join('')}</div>
   <small>Vuoto = come nelle impostazioni (${Object.keys(cal.maxOra||{}).length?'limite generale':'nessun limite'}). Raggiunto il massimo, l'orario sparisce dalla pagina clienti.</small></details>`}
 function renderSvc(){
@@ -946,14 +948,16 @@ $('#sAdd').addEventListener('click',()=>{const l=draft[draft.length-1];draft.pus
 let draftSc=[];
 function scEd(){$('#sSc').innerHTML=draftSc.length?draftSc.map((x,i)=>`<div class="scr" data-si="${i}"><div class="hd"><b style="margin-right:auto">Sconto</b><input type="number" min="1" max="90" step="1" inputmode="numeric" value="${x.p}" data-scp style="width:76px;text-align:center"><b>%</b><button type="button" class="btn del" data-scx>Elimina</button></div>
   <span class="lbl">Giorni</span><div class="wdays">${[1,2,3,4,5,6,0].map(g=>`<label><input type="checkbox" data-scg="${g}" ${x.g.includes(g)?'checked':''}>${GG[g].slice(0,3)}</label>`).join('')}</div>
-  <span class="lbl" style="display:block;margin-top:6px">Orari</span><div class="wdays">${cal.orari.map(t=>`<label><input type="checkbox" data-sco="${esc(t)}" ${x.o.includes(t)?'checked':''}>${esc(t)}</label>`).join('')}</div></div>`).join(''):'<p class="hint" style="margin:0">Nessuno sconto attivo.</p>'}
+  <span class="lbl" style="display:block;margin-top:6px">Orari</span><div class="wdays">${cal.orari.map(t=>`<label><input type="checkbox" data-sco="${esc(t)}" ${x.o.includes(t)?'checked':''}>${esc(t)}</label>`).join('')}</div>
+  <label style="margin-top:8px">Su cosa vale (lo vede il cliente)<input data-scn maxlength="140" value="${esc(x.n||'')}" placeholder="es. Valido su antipasti e panini. Esclusi bevande e dolci."></label></div>`).join(''):'<p class="hint" style="margin:0">Nessuno sconto attivo.</p>'}
 $('#sSc').addEventListener('change',e=>{const w=e.target.closest('[data-si]');if(!w)return;const x=draftSc[+w.dataset.si],t=e.target;
   if(t.matches('[data-scp]'))x.p=+t.value||0;
+  else if(t.matches('[data-scn]'))x.n=t.value;
   else if(t.matches('[data-scg]')){const g=+t.dataset.scg;x.g=t.checked?[...new Set([...x.g,g])]:x.g.filter(v=>v!==g)}
   else if(t.matches('[data-sco]')){const o=t.dataset.sco;x.o=t.checked?[...new Set([...x.o,o])]:x.o.filter(v=>v!==o)}});
 $('#sSc').addEventListener('click',e=>{const b=e.target.closest('[data-scx]');if(!b)return;draftSc.splice(+b.closest('[data-si]').dataset.si,1);scEd()});
-$('#sScAdd').addEventListener('click',()=>{draftSc.push({p:20,g:[],o:[]});scEd()});
-$('#setBtn').addEventListener('click',()=>{if(!isOwner())return toast('Solo il titolare può cambiare le impostazioni');$('#sCap').value=cfg.capacity;$('#sTurni').value=cfg.turni.join(', ');$('#sDur').value=cfg.dur;$('#sDurSab').value=cfg.durSab;$('#sBuf').value=cfg.buffer;$('#sHeads').value=cfg.heads;draft=cfg.tables.map(t=>({...t}));ted();$('#sWdays').innerHTML=[1,2,3,4,5,6,0].map(i=>`<label><input type="checkbox" value="${i}" ${cal.chiusoSett.includes(i)?'checked':''}>${GG[i].slice(0,3)}</label>`).join('');$('#sOrari').value=cal.orari.join(', ');$('#sAutoD').innerHTML=[1,2,3,4,5,6,0].map(i=>{const v=cal.autoSett&&numOk(cal.autoSett[i])?+cal.autoSett[i]:(cal.soloRichSett.includes(i)?0:cal.autoMax);return `<label>${GG[i].slice(0,3)}<input type="number" min="0" max="40" inputmode="numeric" data-ad="${i}" value="${v}"></label>`}).join('');$('#sMaxO').innerHTML=cal.orari.map(t=>`<label>${esc(t)}<input type="number" min="0" max="99" inputmode="numeric" data-mo="${esc(t)}" value="${numOk((cal.maxOra||{})[t])?cal.maxOra[t]:''}" placeholder="—"></label>`).join('');draftSc=(cal.sconti||[]).map(x=>({p:+x.p||10,g:[...(x.g||[])],o:[...(x.o||[])]}));scEd();$('#setSheet').classList.add('open')});
+$('#sScAdd').addEventListener('click',()=>{draftSc.push({p:20,g:[],o:[],n:'Valido su antipasti e panini. Esclusi menù fissi, bevande e dolci.'});scEd()});
+$('#setBtn').addEventListener('click',()=>{if(!isOwner())return toast('Solo il titolare può cambiare le impostazioni');$('#sCap').value=cfg.capacity;$('#sTurni').value=cfg.turni.join(', ');$('#sDur').value=cfg.dur;$('#sDurSab').value=cfg.durSab;$('#sBuf').value=cfg.buffer;$('#sHeads').value=cfg.heads;draft=cfg.tables.map(t=>({...t}));ted();$('#sWdays').innerHTML=[1,2,3,4,5,6,0].map(i=>`<label><input type="checkbox" value="${i}" ${cal.chiusoSett.includes(i)?'checked':''}>${GG[i].slice(0,3)}</label>`).join('');$('#sOrari').value=cal.orari.join(', ');$('#sAutoD').innerHTML=[1,2,3,4,5,6,0].map(i=>{const v=cal.autoSett&&numOk(cal.autoSett[i])?+cal.autoSett[i]:(cal.soloRichSett.includes(i)?0:cal.autoMax);return `<label>${GG[i].slice(0,3)}<input type="number" min="0" max="40" inputmode="numeric" data-ad="${i}" value="${v}"></label>`}).join('');$('#sMaxO').innerHTML=cal.orari.map(t=>`<label>${esc(t)}<input type="number" min="0" max="99" inputmode="numeric" data-mo="${esc(t)}" value="${numOk((cal.maxOra||{})[t])?cal.maxOra[t]:''}" placeholder="—"></label>`).join('');draftSc=(cal.sconti||[]).map(x=>({p:+x.p||10,g:[...(x.g||[])],o:[...(x.o||[])],n:x.n||''}));scEd();$('#setSheet').classList.add('open')});
 $('#setForm').addEventListener('submit',async e=>{
   e.preventDefault();if(!db)return toast('Sincronizzazione non disponibile');
   const capacity=Math.max(1,+$('#sCap').value||72);
@@ -965,7 +969,7 @@ $('#setForm').addEventListener('submit',async e=>{
   const chiusoSett=[...document.querySelectorAll('#sWdays input:checked')].map(x=>+x.value);
   const autoSett={};document.querySelectorAll('#sAutoD [data-ad]').forEach(x=>autoSett[x.dataset.ad]=Math.max(0,Math.min(40,Math.round(+x.value||0))));
   const maxOra={};document.querySelectorAll('#sMaxO [data-mo]').forEach(x=>{if(x.value.trim()!=='')maxOra[x.dataset.mo]=Math.max(0,Math.min(99,Math.round(+x.value||0)))});
-  const sconti=draftSc.map(x=>({p:Math.max(1,Math.min(90,Math.round(+x.p||0))),g:x.g,o:x.o})).filter(x=>x.p&&x.g.length&&x.o.length);
+  const sconti=draftSc.map(x=>({p:Math.max(1,Math.min(90,Math.round(+x.p||0))),g:x.g,o:x.o,n:String(x.n||'').trim().slice(0,140)})).filter(x=>x.p&&x.g.length&&x.o.length);
   const av=Object.values(autoSett).filter(v=>v>0);
   await saveCal({...cal,chiusoSett,orari:orari.length?orari:DEF_ORARI,autoMax:av.length?Math.max(...av):cal.autoMax,soloRichSett:Object.entries(autoSett).filter(([,v])=>!v).map(([k])=>+k),autoSett,maxOra,sconti});
   try{await db.doc('config/settings').set({capacity,turni:turni.length?turni:cfg.turni,dur:Math.max(30,+$('#sDur').value||90),durSab:Math.max(30,+$("#sDurSab").value||70),buffer:Math.max(0,+$('#sBuf').value||0),heads:Math.max(0,+$('#sHeads').value||0),tables});closeAll();toast('Impostazioni salvate')}catch(err){toast(errMsg(err))}
@@ -1355,7 +1359,7 @@ async function autoAccept(r){
   if(accepting.has(r.id)||!db)return;accepting.add(r.id);
   const now=new Date().toISOString(),k=rKind(r);
   if(k!=='nuova'){const o=findOrig(r);try{if(o)await (k==='sposta'?applyMove(r,o,'cliente'):applyCancel(r,o,'cliente'))}catch(e){accepting.delete(r.id)}return}
-  try{await db.doc('bookings/r_'+r.id).set({name:r.name,phone:r.phone,people:+r.people,date:r.date,time:r.time,tables:[],source:r.source||'Sito',status:'confermata',notes:r.notes||'',sconto:scTxt(scontoFor(r.date,r.time)),online:true,createdAt:now,createdBy:'online',updatedAt:now,log:[{a:'Confermata online in automatico',by:'cliente',at:now}]});
+  try{await db.doc('bookings/r_'+r.id).set({name:r.name,phone:r.phone,people:+r.people,date:r.date,time:r.time,tables:[],source:r.source||'Sito',status:'confermata',notes:scNotes(r),sconto:scTxt(scontoFor(r.date,r.time)),online:true,createdAt:now,createdBy:'online',updatedAt:now,log:[{a:'Confermata online in automatico',by:'cliente',at:now}]});
     await db.doc('richieste/'+r.id).update({stato:'confermata',gesBy:'automatico',gesAt:now})}catch(e){accepting.delete(r.id)}
 }
 /* ---- disponibilità pubblica (orari pieni) ---- */
@@ -1395,7 +1399,7 @@ function renderReq(){
       <div class="acts">${o?`<button class="ok" data-r="mv0">Sposta</button><a class="ok" data-r="mv" href="${esc(waTo(r.phone,okM))}" target="_blank" rel="noopener">Sposta + WA</a>`:`<button data-r="edit">Crea nuova</button>`}<button data-r="no0">Rifiuta</button><a data-r="no" href="${esc(waTo(r.phone,noM))}" target="_blank" rel="noopener">Rifiuta + WA</a></div></article>`}
     const ex={...r,id:'__r',status:'confermata',tables:[]},a=plan(r.date,ex).as.get('__r');
     const giorno=fmtLong(r.date).toLowerCase(),alt=a?[]:freeTimes(r);
-    const scR=scontoFor(r.date,r.time),okMsg=`Ciao ${r.name}, ti confermiamo il tavolo al Black-Out per ${r.people} ${+r.people===1?'persona':'persone'} ${giorno} alle ${r.time}${scR?` con lo sconto del ${scR}%`:''}. Ti aspettiamo!`;
+    const scR=scontoFor(r.date,r.time),okMsg=`Ciao ${r.name}, ti confermiamo il tavolo al Black-Out per ${r.people} ${+r.people===1?'persona':'persone'} ${giorno} alle ${r.time}${scR?` con lo sconto del ${scR}%${scontoNota(r.date,r.time)?' ('+scontoNota(r.date,r.time).replace(/\.$/,'')+')':''}`:''}. Ti aspettiamo!`;
     const altMsg=`Ciao ${r.name}, ${giorno} alle ${r.time} siamo al completo per ${r.people} persone. `+(alt.length?`Possiamo offrirti un tavolo alle ${alt.join(', alle ')}. Quale preferisci?`:'Possiamo provare un altro giorno?');
     const noMsg=`Ciao ${r.name}, ci dispiace ma ${giorno} siamo al completo. Speriamo di vederti presto al Black-Out!`;
     return `<article class="bk" data-rid="${esc(r.id)}"><div class="pp"><b>${esc(r.people)}</b><small>pers.</small></div><div class="info"><h3>${esc(r.name)}${+r.people>autoFor(r.date)&&autoFor(r.date)>0?' <span class="ctag">Gruppo</span>':''}${scR?` <em class="scm">${scTxt(scR)}</em>`:''}${r.stato==='attesa'?` <span class="wait">alternativa inviata${r.gesBy?' da '+esc(r.gesBy):''}</span>`:''}</h3>
@@ -1406,7 +1410,7 @@ function renderReq(){
 }
 async function confirmReq(r,data){
   const now=new Date().toISOString();
-  await db.collection('bookings').add(withLog(null,'Confermata (richiesta online)',{name:r.name,phone:r.phone,people:+r.people,date:r.date,time:r.time,tables:[],source:r.source||'Sito',status:'confermata',notes:r.notes||'',sconto:scTxt(scontoFor(r.date,r.time)),createdAt:now,createdBy:who(),updatedAt:now,...(data||{})}));
+  await db.collection('bookings').add(withLog(null,'Confermata (richiesta online)',{name:r.name,phone:r.phone,people:+r.people,date:r.date,time:r.time,tables:[],source:r.source||'Sito',status:'confermata',notes:scNotes(r),sconto:scTxt(scontoFor(r.date,r.time)),createdAt:now,createdBy:who(),updatedAt:now,...(data||{})}));
   await db.doc('richieste/'+r.id).update({stato:'confermata',...sig('ges')});
 }
 $('#req').addEventListener('click',async e=>{

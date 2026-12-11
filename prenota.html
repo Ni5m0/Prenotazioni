@@ -109,6 +109,7 @@ input[type=date]{color-scheme:dark}
     <section id="s1" hidden>
       <p class="svc">CENA</p>
       <div class="grid4" id="times"></div>
+      <p class="msg" id="scInfo" hidden></p>
       <p class="msg" id="noTimes" hidden>Per questo giorno non ci sono più orari prenotabili online. Scegli un altro giorno.</p>
     </section>
     <section id="s2" hidden>
@@ -183,6 +184,7 @@ const numOk=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(+v);
 function autoFor(d){const st=dayState(d);if(st.closed||st.solo)return 0;const v=cal.autoSett&&cal.autoSett[pd(d).getDay()];return numOk(v)&&+v>0?+v:cal.autoMax}
 function maxFor(d,t){const g=cal.giorni[d]||{};const v=g.max&&numOk(g.max[t])?g.max[t]:(cal.maxOra||{})[t];return numOk(v)?+v:Infinity}
 const left=(d,t)=>maxFor(d,t)-((occC[d]&&+occC[d][t])||0);
+function scontoNota(d,t){if(!d||!t)return '';const dw=pd(d).getDay();let b=null;for(const x of cal.sconti||[])if((x.g||[]).includes(dw)&&(x.o||[]).includes(t)&&(!b||+x.p>+b.p))b=x;return b&&b.n?String(b.n):''}
 function scontoFor(d,t){if(!d||!t)return 0;const dw=pd(d).getDay();let p=0;for(const x of cal.sconti||[])if((x.g||[]).includes(dw)&&(x.o||[]).includes(t))p=Math.max(p,+x.p||0);return p}
 const canAuto=()=>date&&time&&people&&people<=autoFor(date)&&people<=left(date,time)&&((occ[date]&&occ[date][time]!==undefined)?occ[date][time]>=people:true);
 let mode='online';
@@ -200,7 +202,7 @@ function renderCal(){
   $('#mPrev').disabled=month<=new Date(now.getFullYear(),now.getMonth(),1);
   $('#mNext').disabled=new Date(month.getFullYear(),month.getMonth()+1,1)>maxD;
 }
-function renderTimes(){const t=timesFor(date);$('#times').innerHTML=t.map(x=>{const sc=scontoFor(date,x);return `<button class="tile${x===time?' sel':''}" data-t="${x}" aria-label="${x}${sc?', sconto '+sc+'%':''}">${x}${sc?`<em>-${sc}%</em>`:''}</button>`}).join('');$('#noTimes').hidden=t.length>0}
+function renderTimes(){const t=timesFor(date);$('#times').innerHTML=t.map(x=>{const sc=scontoFor(date,x);return `<button class="tile${x===time?' sel':''}" data-t="${x}" aria-label="${x}${sc?', sconto '+sc+'%':''}">${x}${sc?`<em>-${sc}%</em>`:''}</button>`}).join('');$('#noTimes').hidden=t.length>0;{const w=t.filter(x=>scontoFor(date,x)),n=w.length?scontoNota(date,w[0]):'';$('#scInfo').hidden=!w.length;if(w.length)$('#scInfo').innerHTML=`<span class="scb">-${Math.max(...w.map(x=>scontoFor(date,x)))}%</span> online alle ${w.join(', ')}${n?'<br>'+esc(n):''}`}}
 function renderPpl(){const L=left(date,time),n=Math.min(morePpl?40:8,L);$('#ppl').innerHTML=Array.from({length:Math.max(0,n)},(_,i)=>i+1).map(k=>`<button class="tile${k===people?' sel':''}" data-p="${k}">${k}</button>`).join('');$('#pMore').hidden=morePpl||L<=8;
   $('#pLim').hidden=L>=40||L>8&&!morePpl;$('#pLim').textContent=`Alle ${time} ci sono posti online per massimo ${L} ${L===1?'persona':'persone'}. Per gruppi più grandi scegli un altro orario${WA_NUM?' o scrivici su WhatsApp':''}.`;if(people>L)people=0}
 const fmtD=d=>{const x=pd(d);return GG[x.getDay()]+' '+x.getDate()+' '+MM[x.getMonth()]};
@@ -228,7 +230,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 $('#back').addEventListener('click',()=>{if(!$('#mv').hidden){moving=null;mvClose();return}go(Math.max(0,step-1))});
 function renderMode(){
   const a=canAuto(),sc=scontoFor(date,time);
-  $('#info2')&&($('#info2').innerHTML=sc?`<span class="scb">-${sc}%</span> Sconto online per questa prenotazione`:'');$('#info2').hidden=!sc;
+  $('#info2')&&($('#info2').innerHTML=sc?`<span class="scb">-${sc}%</span> Sconto online per questa prenotazione${scontoNota(date,time)?`<br><small>${esc(scontoNota(date,time))}</small>`:''}`:'');$('#info2').hidden=!sc;
   document.querySelector('.mode').hidden=!!moving;if(moving)mode='online';
   $('#mOnT').textContent=a?'Conferma online':'Richiesta online';
   $('#mOnS').textContent=a?'Il tavolo è confermato subito.':(autoFor(date)&&people>autoFor(date)?`Per gruppi oltre ${autoFor(date)} persone ti confermiamo noi su WhatsApp.`:'Per questo giorno e orario ti confermiamo noi su WhatsApp.');
@@ -264,9 +266,9 @@ $('#f').addEventListener('submit',async e=>{
     try{fetch('https://ntfy.sh/'+NTFY+'?'+new URLSearchParams({title:moving?(auto?'Spostamento automatico':'Spostamento da confermare'):auto?'Prenotazione online confermata':'Nuova richiesta da confermare',tags:'bell',priority:'high',click:new URL('./gestionaleinterno',location.href).href}),{method:'POST',body:txt,mode:'no-cors'}).catch(()=>{})}catch(_){}
     $('#dTitle').textContent=moving?(auto?'Spostamento inviato!':'Richiesta di spostamento inviata!'):mode==='wa'?'Quasi fatto!':auto?'Prenotazione confermata!':'Richiesta inviata!';
     $('#dText').textContent=moving?(auto?'C\'è posto: la tua prenotazione viene spostata in automatico. Se qualcosa non torna ti scriviamo su WhatsApp.':'Ti confermiamo lo spostamento su WhatsApp il prima possibile. Fino ad allora resta valida la prenotazione di prima.'):mode==='wa'?'Manca solo un passaggio.':auto?'Ti aspettiamo! Per spostarla o annullarla torna su questa pagina.':'Grazie! Ti confermiamo il tavolo su WhatsApp il prima possibile.';
-    if(WA_NUM){const msg=`Ciao Black-Out! Vorrei prenotare un tavolo${sc?' (sconto online -'+sc+'%)':''}:\nNome: ${name}\nGiorno: ${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]}\nOrario: ${time}\nPersone: ${people}${notes?'\nNote: '+notes:''}`;
+    if(WA_NUM){const msg=`Ciao Black-Out! Vorrei prenotare un tavolo${sc?' (sconto online -'+sc+'%'+(scontoNota(date,time)?', '+scontoNota(date,time).replace(/\.$/,''):'')+')':''}:\nNome: ${name}\nGiorno: ${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]}\nOrario: ${time}\nPersone: ${people}${notes?'\nNote: '+notes:''}`;
       const u='https://wa.me/'+WA_NUM+'?text='+encodeURIComponent(msg);$('#wa').href=u;$('#wa').hidden=mode!=='wa';$('#waTip').hidden=mode!=='wa';if(mode==='wa')setTimeout(()=>{location.href=u},400)}
-    $('#sum').innerHTML=`<b>${esc(name)}</b><br>${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]} · ${time} · ${people} ${people===1?'persona':'persone'}${sc?'<br><span class="scb">-'+sc+'%</span> sconto online':''}${notes?'<br><span style="color:#a79e8b">'+esc(notes)+'</span>':''}`;
+    $('#sum').innerHTML=`<b>${esc(name)}</b><br>${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]} · ${time} · ${people} ${people===1?'persona':'persone'}${sc?'<br><span class="scb">-'+sc+'%</span> sconto online'+(scontoNota(date,time)?'<br><small style="color:#a79e8b">'+esc(scontoNota(date,time))+'</small>':''):''}${notes?'<br><span style="color:#a79e8b">'+esc(notes)+'</span>':''}`;
     moving=null;
     $('#flow').hidden=true;$('#back').disabled=true;$('#done').hidden=false;scrollTo({top:0});
   }catch(x){err.textContent='Invio non riuscito, riprova tra poco.'}
