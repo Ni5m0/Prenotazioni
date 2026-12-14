@@ -46,9 +46,9 @@ main{max-width:760px;margin:0 auto;padding:0 12px}
 .tg{grid-column:1/-1;display:flex;gap:5px;flex-wrap:wrap}
 .tg span{font-size:11px;font-weight:800;text-transform:uppercase;border-radius:6px;padding:2px 7px;color:#fff}
 .ft{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
-.ic{display:flex;gap:6px;font-size:13px;color:var(--mute)}
+.ic{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--mute);flex:1}
 .ic i{font-style:normal;border:1px solid var(--line);border-radius:999px;padding:1px 7px;font-size:12px}
-.al{flex:1;font-size:12.5px;color:var(--mute)}
+.al{grid-column:1/-1;margin:2px 0 0;font-size:13px;color:var(--mute)}
 .al b{color:#d9cfbb}
 .fav{margin-left:auto;min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:18px;line-height:1}
 .fav.on{background:#3a1416;border-color:#e5484d}
@@ -141,8 +141,8 @@ function card(i){const tags=(i.t||[]).map(tagOf).filter(Boolean),ch=(i.c||[]).fi
   ${tags.length?`<div class="tg">${tags.map(t=>`<span style="background:${esc(t.col||'#555')}">${esc(tr(t.n))}</span>`).join('')}</div>`:''}
   <h3>${esc(i.n)}</h3><div class="pr">${i.pl?`<small>${esc(i.pl)}</small>`:''}${eur(i.p)}${(i.v||[]).map(v=>`<small>${esc(v.l==='MENU'?tx('menuL'):v.l)} ${eur(v.p)}</small>`).join('')}</div>
   ${tr(i.d)?`<p class="ds">${esc(tr(i.d))}</p>`:''}
+  ${(i.a||[]).length?`<p class="al"><b>${esc(tx('al'))}:</b> ${esc(i.a.map(alN).join(', '))}</p>`:''}
   <div class="ft">${ch.length?`<span class="ic">${ch.map(c=>`<i title="${esc(tx(CH[c][1]))}">${CH[c][0]} ${esc(tx(CH[c][1]))}</i>`).join('')}</span>`:''}
-  <span class="al">${(i.a||[]).length?`<b>${esc(tx('al'))}:</b> ${esc(i.a.map(alN).join(', '))}`:''}</span>
   <button class="fav${on?' on':''}" data-fav="${esc(i.id)}" aria-label="❤">${on?'❤':'♡'}</button></div></article>`}
 function visible(i){if(q){const s=(i.n+' '+tr(i.d)+' '+(i.d&&i.d.it||'')).toLowerCase();if(!s.includes(q))return false}
   for(const f of flt)if(!(i.c||[]).includes(f))return false;for(const a of excl)if((i.a||[]).includes(a))return false;return true}
@@ -170,7 +170,7 @@ document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if
 $('#lngBtn').addEventListener('click',()=>{$('#langs').innerHTML=LANGS.map(([c,n,f])=>`<button data-l="${c}" class="${c===L?'on':''}">${f} ${esc(n)}</button>`).join('');sheet('#lngS',1)});
 $('#langs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;L=b.dataset.l;try{localStorage.setItem('bo_lang',L)}catch(_){}sheet('#lngS',0);render();stat('l.'+L)});
 $('#favBtn').addEventListener('click',()=>{const all=items(),li=fav.map(id=>all.find(i=>i.id===id)).filter(Boolean);const tot=li.reduce((s,i)=>s+(+i.p||0),0);
-  $('#favL').innerHTML=li.length?li.map(i=>`<div class="it" style="grid-template-columns:1fr auto"><h3>${esc(i.n)}</h3><div class="pr">${eur(i.p)}</div><div class="ft"><span class="al">${esc(tr(i.cat.n))}</span><button class="fav on" data-rm="${esc(i.id)}">✕</button></div></div>`).join('')+`<p class="pr" style="margin:10px 4px">${esc(tx('total'))}: ${eur(tot)}</p>`:`<p class="empty">${esc(tx('favE'))}</p>`;sheet('#favS',1)});
+  $('#favL').innerHTML=li.length?li.map(i=>`<div class="it" style="grid-template-columns:1fr auto"><h3>${esc(i.n)}</h3><div class="pr">${eur(i.p)}</div><div class="ft"><span class="ic">${esc(tr(i.cat.n))}</span><button class="fav on" data-rm="${esc(i.id)}">✕</button></div></div>`).join('')+`<p class="pr" style="margin:10px 4px">${esc(tx('total'))}: ${eur(tot)}</p>`:`<p class="empty">${esc(tx('favE'))}</p>`;sheet('#favS',1)});
 $('#favL').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;fav=fav.filter(x=>x!==b.dataset.rm);try{localStorage.setItem('bo_fav',JSON.stringify(fav))}catch(_){}render();$('#favBtn').click();saveGusti()});
 function openAlg(){const keys=Object.keys(AL);$('#algB').innerHTML=keys.map(k=>`<button data-a="${k}" class="${excl.has(k)?'on':''}">${esc(alN(k))}</button>`).join('');$('#algList').innerHTML='';sheet('#algS',1)}
 $('#algB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.a;excl.has(k)?excl.delete(k):excl.add(k);b.classList.toggle('on');render()});
