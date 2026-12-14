@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menù · Black-Out Casamassima</title>
+<meta name="description" content="Il menù del Black-Out a Casamassima: appetizer, hamburger, pollo, veg, dolci, birre e cocktail. Allergeni e prezzi sempre aggiornati.">
+<meta name="theme-color" content="#0b0a08">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:120px}
+:root{--bg:#0b0a08;--tile:#171511;--tile2:#211e18;--line:#332e24;--gold:#c6994a;--gold2:#e0b968;--ink:#f5efe3;--mute:#a79e8b}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:5;background:rgba(11,10,8,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;max-width:760px;margin:0 auto}
+.bar img{height:40px;width:auto}
+.bar .sp{flex:1}
+.ib{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--tile2);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-weight:700;font-size:14px;cursor:pointer;position:relative}
+.ib b{position:absolute;top:-6px;right:-6px;background:#e5484d;color:#fff;border-radius:10px;font-size:11px;padding:1px 5px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 12px 10px;max-width:760px;margin:0 auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--tile);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;white-space:nowrap;cursor:pointer;text-transform:uppercase;letter-spacing:.02em}
+.chip.on{background:var(--ink);color:#111;border-color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:0 12px}
+.tools{display:flex;gap:8px;margin:12px 0 6px}
+.tools input{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--tile);padding:0 14px;font-size:16px}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.flt button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.flt button.on{background:var(--gold);color:#14110b;border-color:var(--gold)}
+.cat{margin-top:22px}
+.cat h2{font-stretch:75%;font-weight:800;text-transform:uppercase;font-size:26px;letter-spacing:.02em;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.cat h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.cover{width:100%;height:150px;object-fit:cover;border-radius:14px;margin-bottom:10px;display:block}
+.it{background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+.it .ph{grid-column:1/-1;width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-bottom:6px;background:#222}
+.it h3{margin:0;font-size:17px;font-weight:800;letter-spacing:.01em;text-transform:uppercase;font-stretch:90%}
+.pr{text-align:right;font-weight:800;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pr small{display:block;font-weight:600;font-size:12px;color:var(--mute)}
+.ds{grid-column:1/-1;color:#cfc6b4;font-size:14.5px;margin:0}
+.tg{grid-column:1/-1;display:flex;gap:5px;flex-wrap:wrap}
+.tg span{font-size:11px;font-weight:800;text-transform:uppercase;border-radius:6px;padding:2px 7px;color:#fff}
+.ft{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+.ic{display:flex;gap:6px;font-size:13px;color:var(--mute)}
+.ic i{font-style:normal;border:1px solid var(--line);border-radius:999px;padding:1px 7px;font-size:12px}
+.al{flex:1;font-size:12.5px;color:var(--mute)}
+.al b{color:#d9cfbb}
+.fav{margin-left:auto;min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:18px;line-height:1}
+.fav.on{background:#3a1416;border-color:#e5484d}
+.empty{color:var(--mute);text-align:center;padding:30px 0}
+.box{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:26px}
+.box h3{margin:0 0 6px;font-size:19px}
+.box p{margin:0 0 10px;color:var(--mute);font-size:14.5px}
+.box input{display:block;width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#0f0e0b;padding:0 12px;margin-top:8px;font-size:16px}
+.box label.ck{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--mute);margin-top:10px}
+.box label.ck input{width:20px;height:20px;min-height:0;margin:0;flex:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--tile2);font-weight:800;font-size:16px;letter-spacing:.03em;text-decoration:none;cursor:pointer;width:100%;margin-top:10px}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#14110b}
+.note{color:var(--mute);font-size:13px;margin:18px 0 0;text-align:center}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(11,10,8,.95) 30%)}
+.dock a{max-width:736px;margin:0 auto;min-height:54px;font-size:17px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet .pn{background:#14120e;border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:85vh;overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 10px;font-size:20px}
+.langs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.langs button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--tile);text-align:left;padding:0 12px;cursor:pointer;font-weight:600}
+.langs button.on{border-color:var(--gold);color:var(--gold2)}
+.alg{display:flex;flex-wrap:wrap;gap:6px}
+.alg button{border:1px solid var(--line);background:var(--tile);border-radius:999px;padding:8px 12px;font-size:14px;cursor:pointer}
+.alg button.on{background:#e5484d;border-color:#e5484d;color:#fff}
+.fl li{margin:6px 0}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#111;border-radius:12px;padding:10px 16px;font-weight:700;z-index:30}
+[dir=rtl] .pr{text-align:left}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a href="./" aria-label="Home"><img src="logo.png" alt="Black-Out"></a>
+    <span class="sp"></span>
+    <button class="ib" id="favBtn" aria-label="La mia lista">❤<b id="favN" hidden>0</b></button>
+    <button class="ib" id="lngBtn" aria-label="Lingua">🌐 <span id="lngCode">IT</span></button>
+  </div>
+  <nav class="chips" id="chips"></nav>
+</header>
+<main>
+  <div class="tools"><input id="q" type="search" autocomplete="off"></div>
+  <div class="flt" id="flt"></div>
+  <div id="menu"><p class="empty" id="ld">…</p></div>
+  <section class="box" id="revBox"><h3 data-t="rvT"></h3><p data-t="rvP"></p><a class="btn" href="recensione.html" data-t="rvB"></a></section>
+  <section class="box" id="ctBox">
+    <h3 data-t="ctT"></h3><p data-t="ctP"></p>
+    <form id="ctF" novalidate>
+      <input id="ctN" autocomplete="name" maxlength="50">
+      <input id="ctE" type="email" autocomplete="email" maxlength="80">
+      <input id="ctPh" type="tel" autocomplete="tel" maxlength="20">
+      <label class="ck"><input type="checkbox" id="ctOk"><span data-t="ctOk"></span></label>
+      <input id="ctHp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <button class="btn" id="ctGo" data-t="ctB"></button>
+    </form>
+  </section>
+  <p class="note" id="cop"></p>
+  <p class="note"><a href="#" id="algLink" data-t="alL"></a></p>
+</main>
+<div class="dock"><a class="btn pri" id="bookBtn" href="prenota.html?da=menu" data-t="book"></a></div>
+<div class="sheet" id="lngS" hidden><div class="pn"><h3>🌐</h3><div class="langs" id="langs"></div></div></div>
+<div class="sheet" id="favS" hidden><div class="pn"><h3 data-t="favT"></h3><div id="favL"></div><p class="note" data-t="favP"></p></div></div>
+<div class="sheet" id="algS" hidden><div class="pn"><h3 data-t="alT"></h3><p class="note" style="text-align:left;margin:0 0 10px" data-t="alP"></p><div class="alg" id="algB"></div><ul class="fl" id="algList"></ul></div></div>
+<script type="module">
+import {firebaseConfig} from './firebase-config.js?v=2';
+const V='https://www.gstatic.com/firebasejs/10.12.2/';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LANGS=[['it','Italiano','🇮🇹'],['en','English','🇬🇧'],['es','Español','🇪🇸'],['fr','Français','🇫🇷'],['de','Deutsch','🇩🇪'],['pt','Português','🇵🇹'],['nl','Nederlands','🇳🇱'],['ru','Русский','🇷🇺'],['zh','中文','🇨🇳'],['ja','日本語','🇯🇵'],['ko','한국어','🇰🇷'],['ar','العربية','🇸🇦'],['el','Ελληνικά','🇬🇷']];
+const UI={
+it:{q:'Cerca nel menù…',book:'PRENOTA UN TAVOLO',fV:'Vegetariano',fVg:'Vegano',fG:'Senza glutine',fL:'Senza lattosio',fP:'Piccante',fA:'Escludi allergeni',al:'Allergeni',none:'Nessun piatto trovato.',menu:'Menù',cop:'Coperto € {p} a persona',favT:'La mia lista',favP:'Mostra questa lista al cameriere quando ordini.',favE:'Tocca ❤ sui piatti che vuoi ordinare.',rvT:'Com\'è andata?',rvP:'Ci aiuti con una recensione? Bastano 30 secondi.',rvB:'LASCIA UNA RECENSIONE',ctT:'Resta aggiornato',ctP:'Novità, serate ed eventi del Black-Out. Niente spam.',ctN:'Nome',ctE:'Email',ctPh:'Cellulare (facoltativo)',ctOk:'Acconsento a ricevere comunicazioni dal Black-Out. Posso cancellarmi quando voglio.',ctB:'ISCRIVIMI',ctY:'Grazie! Sei iscritto.',ctX:'Scrivi nome e email e spunta il consenso.',alL:'Lista degli allergeni',alT:'Allergeni',alP:'Tocca gli allergeni da escludere: i piatti che li contengono spariscono dal menù. Per dubbi chiedi sempre al personale.',total:'Totale indicativo',surg:'Surgelato',abb:'Abbattuto',vgt:'Vegetariano',vgn:'Vegano',sgl:'Senza glutine',slt:'Senza lattosio',pic:'Piccante',bio:'Biologico',menuL:'MENU',frz:'* Può contenere prodotti surgelati'},
+en:{q:'Search the menu…',book:'BOOK A TABLE',fV:'Vegetarian',fVg:'Vegan',fG:'Gluten free',fL:'Lactose free',fP:'Spicy',fA:'Exclude allergens',al:'Allergens',none:'No dishes found.',menu:'Menu',cop:'Cover charge € {p} per person',favT:'My list',favP:'Show this list to the waiter when you order.',favE:'Tap ❤ on the dishes you want to order.',rvT:'How was it?',rvP:'Would you leave us a review? It takes 30 seconds.',rvB:'LEAVE A REVIEW',ctT:'Stay in the loop',ctP:'News, nights and events at Black-Out. No spam.',ctN:'Name',ctE:'Email',ctPh:'Mobile (optional)',ctOk:'I agree to receive messages from Black-Out. I can unsubscribe at any time.',ctB:'SIGN ME UP',ctY:'Thanks! You are signed up.',ctX:'Enter name and email and tick the consent box.',alL:'Allergen list',alT:'Allergens',alP:'Tap the allergens to exclude: dishes containing them disappear from the menu. If in doubt, always ask our staff.',total:'Estimated total',surg:'Frozen',abb:'Blast-chilled',vgt:'Vegetarian',vgn:'Vegan',sgl:'Gluten free',slt:'Lactose free',pic:'Spicy',bio:'Organic',menuL:'MENU',frz:'* May contain frozen products'},
+es:{q:'Buscar en el menú…',book:'RESERVAR MESA',fV:'Vegetariano',fVg:'Vegano',fG:'Sin gluten',fL:'Sin lactosa',fP:'Picante',fA:'Excluir alérgenos',al:'Alérgenos',none:'No se encontraron platos.',menu:'Menú',cop:'Cubierto {p} € por persona',favT:'Mi lista',favP:'Enseña esta lista al camarero al pedir.',favE:'Toca ❤ en los platos que quieras pedir.',rvT:'¿Qué tal?',rvP:'¿Nos dejas una reseña? Son 30 segundos.',rvB:'DEJAR UNA RESEÑA',ctT:'Mantente informado',ctP:'Novedades, noches y eventos del Black-Out. Sin spam.',ctN:'Nombre',ctE:'Email',ctPh:'Móvil (opcional)',ctOk:'Acepto recibir comunicaciones de Black-Out. Puedo darme de baja cuando quiera.',ctB:'SUSCRIBIRME',ctY:'¡Gracias! Te has suscrito.',ctX:'Escribe nombre y email y marca el consentimiento.',alL:'Lista de alérgenos',alT:'Alérgenos',alP:'Toca los alérgenos a excluir: los platos que los contienen desaparecen. Ante cualquier duda, pregunta al personal.',surg:'Congelado',abb:'Abatido',vgt:'Vegetariano',vgn:'Vegano',sgl:'Sin gluten',slt:'Sin lactosa',pic:'Picante',bio:'Ecológico',menuL:'MENÚ'},
+fr:{q:'Rechercher dans le menu…',book:'RÉSERVER UNE TABLE',fV:'Végétarien',fVg:'Vegan',fG:'Sans gluten',fL:'Sans lactose',fP:'Épicé',fA:'Exclure des allergènes',al:'Allergènes',none:'Aucun plat trouvé.',menu:'Menu',cop:'Couvert {p} € par personne',favT:'Ma liste',favP:'Montrez cette liste au serveur pour commander.',favE:'Touchez ❤ sur les plats que vous voulez commander.',rvT:'C\'était comment ?',rvP:'Vous nous laissez un avis ? 30 secondes suffisent.',rvB:'LAISSER UN AVIS',ctT:'Restez informé',ctP:'Nouveautés, soirées et événements du Black-Out. Pas de spam.',ctN:'Nom',ctE:'Email',ctPh:'Mobile (facultatif)',ctOk:'J\'accepte de recevoir des messages du Black-Out. Désinscription possible à tout moment.',ctB:'M\'INSCRIRE',ctY:'Merci ! Vous êtes inscrit.',ctX:'Indiquez nom et email et cochez le consentement.',alL:'Liste des allergènes',alT:'Allergènes',alP:'Touchez les allergènes à exclure : les plats qui les contiennent disparaissent. En cas de doute, demandez au personnel.',surg:'Surgelé',abb:'Refroidi rapidement',vgt:'Végétarien',vgn:'Vegan',sgl:'Sans gluten',slt:'Sans lactose',pic:'Épicé',bio:'Bio',menuL:'MENU'},
+de:{q:'Im Menü suchen…',book:'TISCH RESERVIEREN',fV:'Vegetarisch',fVg:'Vegan',fG:'Glutenfrei',fL:'Laktosefrei',fP:'Scharf',fA:'Allergene ausschließen',al:'Allergene',none:'Keine Gerichte gefunden.',menu:'Speisekarte',cop:'Gedeck {p} € pro Person',favT:'Meine Liste',favP:'Zeige diese Liste beim Bestellen der Bedienung.',favE:'Tippe ❤ bei den Gerichten, die du bestellen möchtest.',rvT:'Wie war es?',rvP:'Hinterlässt du uns eine Bewertung? Dauert 30 Sekunden.',rvB:'BEWERTUNG SCHREIBEN',ctT:'Bleib informiert',ctP:'Neuigkeiten, Abende und Events im Black-Out. Kein Spam.',ctN:'Name',ctE:'E-Mail',ctPh:'Handy (optional)',ctOk:'Ich möchte Nachrichten vom Black-Out erhalten und kann mich jederzeit abmelden.',ctB:'ANMELDEN',ctY:'Danke! Du bist angemeldet.',ctX:'Name und E-Mail eingeben und Zustimmung ankreuzen.',alL:'Allergenliste',alT:'Allergene',alP:'Tippe auf die Allergene, die du ausschließen willst: Gerichte damit werden ausgeblendet. Im Zweifel frag immer das Personal.',surg:'Tiefgekühlt',abb:'Schockgekühlt',vgt:'Vegetarisch',vgn:'Vegan',sgl:'Glutenfrei',slt:'Laktosefrei',pic:'Scharf',bio:'Bio',menuL:'MENÜ'},
+pt:{q:'Pesquisar no menu…',book:'RESERVAR MESA',fV:'Vegetariano',fVg:'Vegano',fG:'Sem glúten',fL:'Sem lactose',fP:'Picante',fA:'Excluir alergénios',al:'Alergénios',none:'Nenhum prato encontrado.',menu:'Menu',cop:'Couvert {p} € por pessoa',favT:'A minha lista',favP:'Mostre esta lista ao empregado ao pedir.',favE:'Toque ❤ nos pratos que quer pedir.',rvT:'Como correu?',rvP:'Deixa-nos uma avaliação? Leva 30 segundos.',rvB:'DEIXAR AVALIAÇÃO',ctT:'Fique a par',ctP:'Novidades, noites e eventos do Black-Out. Sem spam.',ctN:'Nome',ctE:'Email',ctPh:'Telemóvel (opcional)',ctOk:'Aceito receber comunicações do Black-Out. Posso cancelar quando quiser.',ctB:'INSCREVER-ME',ctY:'Obrigado! Está inscrito.',ctX:'Escreva nome e email e marque o consentimento.',alL:'Lista de alergénios',alT:'Alergénios',alP:'Toque nos alergénios a excluir: os pratos que os contêm desaparecem. Em caso de dúvida, pergunte ao pessoal.',surg:'Congelado',abb:'Ultracongelado',vgt:'Vegetariano',vgn:'Vegano',sgl:'Sem glúten',slt:'Sem lactose',pic:'Picante',bio:'Biológico',menuL:'MENU'}};
+const AL={glutine:{it:'Cereali con glutine',en:'Cereals containing gluten',es:'Cereales con gluten',fr:'Céréales contenant du gluten',de:'Glutenhaltiges Getreide',pt:'Cereais com glúten'},crostacei:{it:'Crostacei',en:'Crustaceans',es:'Crustáceos',fr:'Crustacés',de:'Krebstiere',pt:'Crustáceos'},uova:{it:'Uova',en:'Eggs',es:'Huevos',fr:'Œufs',de:'Eier',pt:'Ovos'},pesce:{it:'Pesce',en:'Fish',es:'Pescado',fr:'Poisson',de:'Fisch',pt:'Peixe'},arachidi:{it:'Arachidi',en:'Peanuts',es:'Cacahuetes',fr:'Arachides',de:'Erdnüsse',pt:'Amendoins'},soia:{it:'Soia',en:'Soy',es:'Soja',fr:'Soja',de:'Soja',pt:'Soja'},latte:{it:'Latte',en:'Milk',es:'Leche',fr:'Lait',de:'Milch',pt:'Leite'},fruttaguscio:{it:'Frutta a guscio',en:'Tree nuts',es:'Frutos de cáscara',fr:'Fruits à coque',de:'Schalenfrüchte',pt:'Frutos de casca rija'},sedano:{it:'Sedano',en:'Celery',es:'Apio',fr:'Céleri',de:'Sellerie',pt:'Aipo'},senape:{it:'Senape',en:'Mustard',es:'Mostaza',fr:'Moutarde',de:'Senf',pt:'Mostarda'},sesamo:{it:'Semi di sesamo',en:'Sesame',es:'Sésamo',fr:'Sésame',de:'Sesam',pt:'Sésamo'},solfiti:{it:'Anidride solforosa e solfiti',en:'Sulphites',es:'Sulfitos',fr:'Sulfites',de:'Sulfite',pt:'Sulfitos'},lupini:{it:'Lupini',en:'Lupin',es:'Altramuces',fr:'Lupin',de:'Lupinen',pt:'Tremoço'},molluschi:{it:'Molluschi',en:'Molluscs',es:'Moluscos',fr:'Mollusques',de:'Weichtiere',pt:'Moluscos'},mais:{it:'Mais',en:'Corn',es:'Maíz',fr:'Maïs',de:'Mais',pt:'Milho'}};
+const CH={surgelato:['❄','surg'],abbattuto:['🌡','abb'],vegetariano:['🥕','vgt'],vegano:['🌿','vgn'],senzaglutine:['🌾','sgl'],senzalattosio:['🥛','slt'],piccante:['🌶','pic'],bio:['🍃','bio']};
+const FILT=[['vegetariano','fV'],['vegano','fVg'],['senzaglutine','fG'],['senzalattosio','fL'],['piccante','fP']];
+let L=(()=>{const u=new URLSearchParams(location.search).get('lang');let s=null;try{s=localStorage.getItem('bo_lang')}catch(_){}const n=(navigator.language||'it').slice(0,2).toLowerCase();for(const c of [u,s,n])if(c&&LANGS.some(x=>x[0]===c))return c;return 'en'})();
+const tx=k=>(UI[L]&&UI[L][k])??UI.en[k]??UI.it[k]??k;
+const tr=o=>!o?'':typeof o==='string'?o:(o[L]??(['it','es','fr','pt'].includes(L)?null:o.en)??o.it??Object.values(o)[0]??'');
+const alN=k=>AL[k]?(AL[k][L]||AL[k].en||AL[k].it):k;
+const eur=n=>'€ '+(+n).toFixed(2).replace('.',L==='en'?'.':',');
+let M=null,flt=new Set(),excl=new Set(),q='',fav=[],cKey=null;
+try{fav=JSON.parse(localStorage.getItem('bo_fav')||'[]')}catch(_){}
+{const c=new URLSearchParams(location.search).get('c');if(c&&/^[\w-]{3,60}$/.test(c)){cKey=c;try{localStorage.setItem('bo_c',c)}catch(_){}}else{try{cKey=localStorage.getItem('bo_c')}catch(_){}}}
+const items=()=>M?M.cats.filter(c=>!c.h).flatMap(c=>c.items.filter(i=>!i.h).map(i=>({...i,cat:c}))):[];
+function tagOf(id){return (M.tags||[]).find(t=>t.id===id)}
+function card(i){const tags=(i.t||[]).map(tagOf).filter(Boolean),ch=(i.c||[]).filter(c=>CH[c]),on=fav.includes(i.id);
+  return `<article class="it" data-id="${esc(i.id)}">${i.img?`<img class="ph" loading="lazy" alt="" ${i.img.startsWith('fs:')?`data-fs="${esc(i.img.slice(3))}"`:`src="${esc(i.img)}"`}>`:''}
+  ${tags.length?`<div class="tg">${tags.map(t=>`<span style="background:${esc(t.col||'#555')}">${esc(tr(t.n))}</span>`).join('')}</div>`:''}
+  <h3>${esc(i.n)}</h3><div class="pr">${i.pl?`<small>${esc(i.pl)}</small>`:''}${eur(i.p)}${(i.v||[]).map(v=>`<small>${esc(v.l==='MENU'?tx('menuL'):v.l)} ${eur(v.p)}</small>`).join('')}</div>
+  ${tr(i.d)?`<p class="ds">${esc(tr(i.d))}</p>`:''}
+  <div class="ft">${ch.length?`<span class="ic">${ch.map(c=>`<i title="${esc(tx(CH[c][1]))}">${CH[c][0]} ${esc(tx(CH[c][1]))}</i>`).join('')}</span>`:''}
+  <span class="al">${(i.a||[]).length?`<b>${esc(tx('al'))}:</b> ${esc(i.a.map(alN).join(', '))}`:''}</span>
+  <button class="fav${on?' on':''}" data-fav="${esc(i.id)}" aria-label="❤">${on?'❤':'♡'}</button></div></article>`}
+function visible(i){if(q){const s=(i.n+' '+tr(i.d)+' '+(i.d&&i.d.it||'')).toLowerCase();if(!s.includes(q))return false}
+  for(const f of flt)if(!(i.c||[]).includes(f))return false;for(const a of excl)if((i.a||[]).includes(a))return false;return true}
+function render(){if(!M)return;document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tx(e.dataset.t));
+  $('#q').placeholder=tx('q');$('#ctN').placeholder=tx('ctN');$('#ctE').placeholder=tx('ctE');$('#ctPh').placeholder=tx('ctPh');$('#lngCode').textContent=L.toUpperCase();
+  $('#flt').innerHTML=FILT.map(([k,t])=>`<button data-f="${k}" class="${flt.has(k)?'on':''}">${esc(tx(t))}</button>`).join('')+`<button data-ex="1" class="${excl.size?'on':''}">⚠ ${esc(tx('fA'))}${excl.size?' ('+excl.size+')':''}</button>`;
+  const cats=M.cats.filter(c=>!c.h);let h='',any=false;
+  for(const c of cats){const its=c.items.filter(i=>!i.h&&visible(i));if(!its.length)continue;any=true;
+    h+=`<section class="cat" id="c-${esc(c.id)}"><h2>${esc(tr(c.n))}</h2>${c.img&&!q&&!flt.size?`<img class="cover" loading="lazy" alt="" src="${esc(c.img)}">`:''}${its.map(card).join('')}</section>`}
+  $('#menu').innerHTML=any?h:`<p class="empty">${esc(tx('none'))}</p>`;
+  $('#chips').innerHTML=cats.filter(c=>c.items.some(i=>!i.h&&visible(i))).map(c=>`<button class="chip" data-c="${esc(c.id)}">${esc(tr(c.n))}</button>`).join('');
+  $('#cop').textContent=M.coperto?tx('cop').replace('{p}',(+M.coperto).toFixed(2).replace('.',',')):'';
+  $('#favN').hidden=!fav.length;$('#favN').textContent=fav.length;loadPhotos();spy()}
+async function loadPhotos(){const els=[...document.querySelectorAll('img[data-fs]')];if(!els.length)return;await db();
+  const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;io.unobserve(e.target);try{const s=await F.getDoc(F.doc(fs,'menuFoto/'+e.target.dataset.fs));if(s.exists())e.target.src=s.data().d}catch(_){}}),{rootMargin:'300px'});els.forEach(x=>io.observe(x))}
+let spyObs;function spy(){if(spyObs)spyObs.disconnect();spyObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.c===e.target.id.slice(2)));const on=document.querySelector('.chip.on');on&&on.scrollIntoView({inline:'center',block:'nearest'})}}),{rootMargin:'-130px 0px -70% 0px'});document.querySelectorAll('.cat').forEach(s=>spyObs.observe(s))}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)document.getElementById('c-'+b.dataset.c).scrollIntoView({behavior:'smooth'})});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+$('#flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ex){openAlg();return}const k=b.dataset.f;flt.has(k)?flt.delete(k):flt.add(k);render()});
+$('#menu').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;const id=b.dataset.fav;const add=!fav.includes(id);fav=add?[...fav,id]:fav.filter(x=>x!==id);try{localStorage.setItem('bo_fav',JSON.stringify(fav))}catch(_){}
+  b.classList.toggle('on',add);b.textContent=add?'❤':'♡';$('#favN').hidden=!fav.length;$('#favN').textContent=fav.length;if(add)stat('f.'+id);saveGusti()});
+function sheet(id,open){$(id).hidden=!open}
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)s.hidden=true}));
+$('#lngBtn').addEventListener('click',()=>{$('#langs').innerHTML=LANGS.map(([c,n,f])=>`<button data-l="${c}" class="${c===L?'on':''}">${f} ${esc(n)}</button>`).join('');sheet('#lngS',1)});
+$('#langs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;L=b.dataset.l;try{localStorage.setItem('bo_lang',L)}catch(_){}sheet('#lngS',0);render();stat('l.'+L)});
+$('#favBtn').addEventListener('click',()=>{const all=items(),li=fav.map(id=>all.find(i=>i.id===id)).filter(Boolean);const tot=li.reduce((s,i)=>s+(+i.p||0),0);
+  $('#favL').innerHTML=li.length?li.map(i=>`<div class="it" style="grid-template-columns:1fr auto"><h3>${esc(i.n)}</h3><div class="pr">${eur(i.p)}</div><div class="ft"><span class="al">${esc(tr(i.cat.n))}</span><button class="fav on" data-rm="${esc(i.id)}">✕</button></div></div>`).join('')+`<p class="pr" style="margin:10px 4px">${esc(tx('total'))}: ${eur(tot)}</p>`:`<p class="empty">${esc(tx('favE'))}</p>`;sheet('#favS',1)});
+$('#favL').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;fav=fav.filter(x=>x!==b.dataset.rm);try{localStorage.setItem('bo_fav',JSON.stringify(fav))}catch(_){}render();$('#favBtn').click();saveGusti()});
+function openAlg(){const keys=Object.keys(AL);$('#algB').innerHTML=keys.map(k=>`<button data-a="${k}" class="${excl.has(k)?'on':''}">${esc(alN(k))}</button>`).join('');$('#algList').innerHTML='';sheet('#algS',1)}
+$('#algB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.a;excl.has(k)?excl.delete(k):excl.add(k);b.classList.toggle('on');render()});
+$('#algLink').addEventListener('click',e=>{e.preventDefault();openAlg()});
+let tt;function toast(m){clearTimeout(tt);let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.append(t)}t.textContent=m;t.hidden=false;tt=setTimeout(()=>t.hidden=true,2600)}
+$('#ctF').addEventListener('submit',async e=>{e.preventDefault();if($('#ctHp').value)return;const n=$('#ctN').value.trim(),em=$('#ctE').value.trim(),ph=$('#ctPh').value.trim();
+  if(n.length<2||!/^\S+@\S+\.\S+$/.test(em)||!$('#ctOk').checked)return toast(tx('ctX'));const b=$('#ctGo');b.disabled=true;
+  try{await db();await F.addDoc(F.collection(fs,'contatti'),{nome:n.slice(0,50),email:em.slice(0,80),tel:ph.slice(0,20),lingua:L,fonte:'menu',consenso:true,createdAt:F.serverTimestamp()});$('#ctF').reset();toast(tx('ctY'))}catch(_){toast('Errore, riprova.')}finally{b.disabled=false}});
+let fs,F;async function db(){if(fs)return fs;const {initializeApp}=await import(V+'firebase-app.js');F=await import(V+'firebase-firestore.js');fs=F.getFirestore(initializeApp(firebaseConfig));return fs}
+const today=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+async function stat(path){try{await db();const parts=path.split('.');const ref=F.doc(fs,'menustat/'+today);const o={};let cur=o;parts.forEach((p,i)=>{if(i===parts.length-1)cur[p]=F.increment(1);else{cur[p]={};cur=cur[p]}});await F.setDoc(ref,o,{merge:true})}catch(_){}}
+let gT;function saveGusti(){if(!cKey)return;clearTimeout(gT);gT=setTimeout(async()=>{try{await db();await F.setDoc(F.doc(fs,'gusti/'+cKey),{fav:fav.slice(0,60),at:F.serverTimestamp()})}catch(_){}},800)}
+(async()=>{try{const c=localStorage.getItem('bo_menu');if(c){M=JSON.parse(c);render()}}catch(_){}
+  let got=null;try{await db();const s=await F.getDoc(F.doc(fs,'pubblico/menu'));if(s.exists())got=s.data()}catch(_){}
+  if(!got){try{got=await (await fetch('menu-dati.json',{cache:'no-cache'})).json()}catch(_){}}
+  if(got&&got.cats){M=got;try{localStorage.setItem('bo_menu',JSON.stringify(M))}catch(_){}render()}else if(!M)$('#ld').textContent='Menù non disponibile, riprova.';
+  try{if(!sessionStorage.getItem('bo_v')){sessionStorage.setItem('bo_v',1);stat('v');stat('l.'+L)}}catch(_){stat('v')}})();
+</script>
+</body>
+</html>
