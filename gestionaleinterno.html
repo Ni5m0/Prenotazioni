@@ -1422,6 +1422,30 @@ $('#svcOpen').addEventListener('click',()=>{renderSvc();$('#svcSheet').classList
 $('#sumIco').addEventListener('click',()=>{renderSum();$('#sumSheet').classList.add('open')});
 $('#dTitle').addEventListener('click',()=>$('#calBtn').click());
 
+/* mini generatore .xlsx (senza librerie) */
+let repXlsx=()=>{};
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipStore(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  for(const[name,str]of files){const nm=enc.encode(name),data=enc.encode(str),c=crc32(data),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint32(14,c,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(h.buffer),nm,data);
+    const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x0800,true);e.setUint32(16,c,true);e.setUint32(20,data.length,true);e.setUint32(24,data.length,true);e.setUint16(28,nm.length,true);e.setUint32(42,off,true);
+    cd.push(new Uint8Array(e.buffer),nm);off+=30+nm.length+data.length}
+  const cdLen=cd.reduce((s,x)=>s+x.length,0),end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cdLen,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(end.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function dlXlsx(sheets,fname){const X=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+  const col=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+  const sh=rows=>{const w=[];rows.forEach(r=>r.forEach((v,i)=>{const l=String(v??'').length;w[i]=Math.min(45,Math.max(w[i]||8,l+2))}));
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${w.length?`<cols>${w.map((x,i)=>`<col min="${i+1}" max="${i+1}" width="${x}" customWidth="1"/>`).join('')}</cols>`:''}<sheetData>${rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>{if(v===''||v==null)return'';const ref=col(ci)+(ri+1),st=ri===0?' s="1"':'';return typeof v==='number'&&isFinite(v)?`<c r="${ref}"${st}><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${X(v)}</t></is></c>`}).join('')}</row>`).join('')}</sheetData></worksheet>`};
+  const names=sheets.map(s=>s.n.replace(/[\\/?*\[\]:]/g,' ').slice(0,31));
+  const files=[['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n,i)=>`<sheet name="${X(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf fontId="0"/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>'],
+    ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sh(s.r)])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(zipStore(files));a.download=fname;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 /* ---- REPORT PUBBLICITÀ (solo titolare) ---- */
 const AD_KEYS=[['metamenu','Meta · menù 9,90'],['metabirra','Meta · menù 25 birra'],['metaglutine','Meta · senza glutine'],['meta','Meta · altro']];
 const RWD=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
@@ -1472,7 +1496,7 @@ async function repRun(){const O=$('#rOut');if(!O)return;let D;try{D=await repLoa
   const rows=srcs.map(n=>rowFor(n,st.B.filter(b=>srcName(b)===n),st,adKey(n)));
   const metaL=st.B.filter(b=>srcName(b).toLowerCase().startsWith('meta')),metaR=rowFor('Meta (tutti gli annunci)',metaL,st,'*'),tot=rowFor('Totale',st.B,st,null);
   const presC=st.cov(st.pres);
-  let h=`<div class="rpk"><div><b>${tot.pr}</b><span>prenotazioni</span></div><div><b>${tot.c}</b><span>coperti prenotati</span></div><div><b>${tot.pc}</b><span>coperti presenti</span></div>
+  let h=`<button type="button" class="btn pri" id="rXlsx" style="width:100%;margin-top:12px">⬇ Esporta report completo (Excel)</button><div class="rpk"><div><b>${tot.pr}</b><span>prenotazioni</span></div><div><b>${tot.c}</b><span>coperti prenotati</span></div><div><b>${tot.pc}</b><span>coperti presenti</span></div>
   <div><b>${pc(tot.nsr)}</b><span>no-show</span></div><div><b>${eu(st.inc)}</b><span>incasso</span></div><div><b>${eu(st.spend)}</b><span>spesa Meta</span></div>
   <div><b>${st.inc?pc(st.spend/st.inc):'–'}</b><span>pubblicità su incasso</span></div><div><b>${eu(metaR.cpb)}</b><span>costo per pren. Meta</span></div><div><b>${eu(tot.rpc)}</b><span>incasso medio/coperto</span></div></div>`;
   const und=st.act.filter(b=>!VISIT.has(b.status)&&b.status!=='noshow'&&b.date<today).length;
@@ -1520,12 +1544,45 @@ async function repRun(){const O=$('#rOut');if(!O)return;let D;try{D=await repLoa
   const base=new URL('prenota',location.href).href;
   h+=`<h3>Link per gli annunci</h3>${[['metamenu','Promo menù 9,90'],['metabirra','Menù 25 con birra no stop'],['metaglutine','Senza glutine'],['meta','Meta generico']].map(([k,l],i)=>`<div class="rnote" style="margin-top:8px">${l}</div><div class="rlink"><input readonly id="rl${i}" value="${base}?da=${k}"><button type="button" class="btn mini" data-copy="rl${i}" style="min-height:38px;padding:0 10px">Copia</button></div>`).join('')}`;
   O.innerHTML=h;
+  /* fogli per l'export Excel */
+  const N=v=>v==null||!isFinite(v)?'':Math.round(v*100)/100,P2=v=>v==null||!isFinite(v)?'':Math.round(v*1000)/10;
+  const fdl=s=>s.split('-').reverse().join('/');
+  const xs=[];
+  xs.push({n:'Riepilogo',r:[['Report pubblicità Black-Out'],['Periodo',fdl(repFrom)+' – '+fdl(repTo)],['Creato il',new Date().toLocaleString('it-IT')],[],
+    ['Prenotazioni',tot.pr],['Coperti prenotati',tot.c],['Coperti presenti',tot.pc],['No-show %',P2(tot.nsr)],['Cancellate',tot.canc],
+    ['Incasso €',N(st.inc)],['Spesa Meta €',N(st.spend)],['Pubblicità su incasso %',st.inc?P2(st.spend/st.inc):''],
+    ['Costo per prenotazione Meta €',N(metaR.cpb)],['Costo per coperto Meta €',N(metaR.cpc)],['Incasso medio per coperto €',N(tot.rpc)],
+    ['Menù 9,90 (prenotazioni)',tot.m9],['Menù 25 (prenotazioni)',tot.m25],['Altro (prenotazioni)',tot.mx]]});
+  const head=['Provenienza','Prenotazioni','Coperti','Prenotazioni presenti','Coperti presenti','No-show','No-show %','Cancellate','Menù 9,90','Menù 25','Altro','Incasso medio/coperto €','Spesa €','€ per prenotazione','€ per coperto','€ per coperto presente'];
+  const rr=r=>[r.name,r.pr,r.c,r.pp,r.pc,r.ns,P2(r.nsr),r.canc,r.m9,r.m25,r.mx,N(r.rpc),r.sp!=null?N(r.sp):'',r.sp!=null?N(r.cpb):'',r.sp!=null?N(r.cpc):'',r.sp!=null?N(r.cpp):''];
+  xs.push({n:'Provenienze',r:[head].concat(rows.map(rr),(metaL.length||st.spend)?[rr(metaR)]:[],[rr(tot)])});
+  const wRows=[['Giorno',...wds.map(w=>GG[w])]];
+  const wf=(lbl,f)=>wRows.push([lbl,...wds.map(f)]);
+  wf('Prenotazioni',w=>byW(w).length);wf('Coperti',w=>st.cov(byW(w)));wf('Coperti presenti',w=>st.cov(byW(w).filter(b=>VISIT.has(b.status))));
+  wf('No-show %',w=>{const a=byW(w),p=a.filter(b=>VISIT.has(b.status)).length,n=a.filter(b=>b.status==='noshow').length;return P2((p+n)?n/(p+n):null)});
+  wf('Incasso €',w=>N(dW(w).reduce((s,[,x])=>s+(+x.incasso||0),0)));wf('Spesa Meta €',w=>N(dW(w).reduce((s,[,x])=>s+AD_KEYS.reduce((t,[k])=>t+(+x[k]||0),0),0)));
+  wRows.push([]);wRows.push(['Coperti per provenienza']);for(const n of srcs)wf(n,w=>st.cov(byW(w).filter(b=>srcName(b)===n)));
+  xs.push({n:'Giorni settimana',r:wRows});
+  const cRows=[['Settimana '+fdl(wk)+' – '+fdl(addD(wk,6)),'Questa','Precedente','Differenza']];
+  const cr=(l,a,b)=>cRows.push([l,a,b,(typeof a==='number'&&typeof b==='number')?N(a-b):'']);
+  cr('Prenotazioni',A.act.length,P.act.length);cr('Coperti',A.cov(A.act),P.cov(P.act));cr('Coperti presenti',A.cov(A.pres),P.cov(P.pres));
+  cRows.push(['No-show %',P2(nsr(A)),P2(nsr(P)),'']);cr('Incasso €',N(A.inc),N(P.inc));cr('Spesa Meta €',N(A.spend),N(P.spend));
+  cRows.push(['Pubblicità su incasso %',A.inc?P2(A.spend/A.inc):'',P.inc?P2(P.spend/P.inc):'','']);
+  for(const n of ws)cr('Coperti '+n,A.cov(A.act.filter(b=>srcName(b)===n)),P.cov(P.act.filter(x=>srcName(x)===n)));
+  xs.push({n:'Settimana vs precedente',r:cRows});
+  xs.push({n:'Prenotazioni',r:[['Prenotata il','Serata','Giorno','Ora','Nome','Coperti','Provenienza','Esito','Menù','Conto €']].concat(L.map(b=>[cd(b),fdl(b.date),GG[parse(b.date).getDay()],b.time||'',b.name||'',+b.people||0,srcName(b),esito(b),mn(b),D.C.has(b.id)?N(D.C.get(b.id)):'']))});
+  const dRows=[['Data','Giorno','Meta menù 9,90 €','Meta menù 25 birra €','Meta senza glutine €','Meta altro €','Totale Meta €','Incasso €','Pubblicità su incasso %','Prenotazioni','Coperti presenti','Pren. da Meta']];
+  for(let d=repFrom;d<=repTo;d=addD(d,1)){const x=D.A.get(d)||{},sp=AD_KEYS.reduce((t,[k])=>t+(+x[k]||0),0),a=st.act.filter(b=>b.date===d);if(!a.length&&!sp&&!(+x.incasso))continue;
+    dRows.push([fdl(d),GG[parse(d).getDay()],N(+x.metamenu||0),N(+x.metabirra||0),N(+x.metaglutine||0),N(+x.meta||0),N(sp),x.incasso!=null?N(+x.incasso):'',(+x.incasso)?P2(sp/(+x.incasso)):'',a.length,st.cov(a.filter(b=>VISIT.has(b.status))),a.filter(b=>srcName(b).toLowerCase().startsWith('meta')).length])}
+  xs.push({n:'Spesa e incasso',r:dRows});
+  repXlsx=()=>dlXlsx(xs,`report-blackout-${repFrom}_${repTo}.xlsx`);
   repCsv=()=>{const rws=[['Prenotata il','Serata','Giorno','Nome','Coperti','Provenienza','Esito','Menù','Conto €']].concat(L.map(b=>[cd(b),b.date,GG[parse(b.date).getDay()],b.name||'',+b.people||0,srcName(b),esito(b),mn(b),D.C.has(b.id)?String(D.C.get(b.id)).replace('.',','):'']));
     const csv=rws.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=`report-blackout-${repFrom}_${repTo}.csv`;a.click()}}
 let repCsv=()=>{};
 $('#repV').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.rq){repQ=t.dataset.rq;renderRep()}
   else if(t.id==='rCsv')repCsv();
+  else if(t.id==='rXlsx')repXlsx();
   else if(t.dataset.copy){const i=$('#'+t.dataset.copy);try{await navigator.clipboard.writeText(i.value);toast('Link copiato')}catch(_){i.select()}}
   else if(t.id==='rSave'){const d=$('#rDay').value;if(!d)return;const o={d,by:who(),at:new Date().toISOString()};let bad=false;
     document.querySelectorAll('#repV [data-ad]').forEach(i=>{const r=i.value.trim();if(r==='')o[i.dataset.ad]=null;else{const v=+r.replace(',','.');if(!(v>=0))bad=true;o[i.dataset.ad]=v}});
