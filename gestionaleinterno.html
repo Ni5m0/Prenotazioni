@@ -356,6 +356,19 @@ body{padding-bottom:96px}
 .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.kpi div{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.kpi b{display:block;font-size:22px}.kpi span{font-size:12.5px;color:var(--mute)}
 .bars p{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}.bars p span:first-child{width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bars i{display:block;height:10px;border-radius:5px;background:#c6994a}
 .qrw{text-align:center;margin-top:10px}.qrw img{width:220px;max-width:70%;background:#fff;padding:10px;border-radius:12px}.lnk{display:flex;gap:6px;margin-top:8px}.lnk input{flex:1}
+@media(max-width:440px){#outBtn{font-size:0;padding:0 8px}#outBtn .av{margin-right:0}}
+.bmenu{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 4px}.bmenu>span{font-size:13px;color:var(--mute);font-weight:700;margin-right:2px}
+.bmenu button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.bmenu button.on{background:var(--acc,#c6994a);color:#14110b;border-color:transparent}
+.bmenu input{width:96px;min-height:38px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;padding:0 10px;font:inherit;font-size:15px}
+#repV h2{margin:8px 0 6px;font-size:22px}#repV h3{margin:22px 0 8px;font-size:17px}
+.rpq{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.rpq button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:7px 12px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}.rpq button.on{background:var(--acc,#c6994a);color:#14110b;border-color:transparent}
+.rdates{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rdates input{min-height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;padding:0 8px;font:inherit}
+.rbox{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.rform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rform label{font-size:12.5px;color:var(--mute);font-weight:700}.rform input{display:block;width:100%;min-height:42px;margin-top:3px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;padding:0 10px;font:inherit;font-size:16px}
+.rpk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.rpk div{border:1px solid var(--line);border-radius:12px;padding:9px;text-align:center}.rpk b{display:block;font-size:16px;white-space:nowrap}.rpk span{font-size:11.5px;color:var(--mute)}
+.rtb{overflow-x:auto;margin-top:6px;border:1px solid var(--line);border-radius:12px}.rtb table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}.rtb th,.rtb td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.06);text-align:right}.rtb th:first-child,.rtb td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}.rtb th{color:var(--mute);font-weight:700;font-size:12px}.rtb tr.tot td{font-weight:800;border-top:1px solid var(--line)}.rtb tr.meta td:first-child{color:#8fb4ff}
+.rup{color:#3ccf7a}.rdn{color:#ff6b5e}.rnote{font-size:12.5px;color:var(--mute);margin:6px 0 0}
+.rlink{display:flex;gap:6px;margin-top:6px}.rlink input{flex:1;min-width:0;min-height:38px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;padding:0 8px;font:inherit;font-size:13px}
 </style>
 </head>
 <body>
@@ -369,7 +382,7 @@ body{padding-bottom:96px}
 <header class="top"><div class="wrap">
   <img src="logo.png" alt="Black-Out" class="logo"><p class="brand">Prenotazioni sala</p>
   <div class="sync" id="sync"><span class="dot"></span><span id="syncT">Connessione…</span></div>
-  <button class="ib" id="menuBtn" aria-label="Menù digitale"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2 1-3 4-3 8h3"/></svg></button><button class="ib" id="setBtn" aria-label="Impostazioni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lb2">Impostazioni</span></button><button class="ib" id="logBtn" aria-label="Registro attività" title="Registro attività"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h12l4 4v12H4z"/><path d="M8 11h8M8 15h8M8 7h5"/></svg></button><button class="ib" id="outBtn" aria-label="Esci"><span class="av" id="whoT"></span>Esci</button>
+  <button class="ib" id="repBtn" aria-label="Report pubblicità" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button><button class="ib" id="menuBtn" aria-label="Menù digitale"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2 1-3 4-3 8h3"/></svg></button><button class="ib" id="setBtn" aria-label="Impostazioni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lb2">Impostazioni</span></button><button class="ib" id="logBtn" aria-label="Registro attività" title="Registro attività"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h12l4 4v12H4z"/><path d="M8 11h8M8 15h8M8 7h5"/></svg></button><button class="ib" id="outBtn" aria-label="Esci"><span class="av" id="whoT"></span>Esci</button>
 </div></header>
 
 <section class="day"><div class="wrap">
@@ -440,6 +453,7 @@ body{padding-bottom:96px}
     <div class="spf own" id="spFil"></div>
     <div id="spOut"></div>
   </section>
+  <section id="repV" hidden></section>
   <section id="menuV" hidden>
     <div class="mvh"><h2>Menù digitale</h2><a class="btn" href="menu.html" target="_blank" rel="noopener">Apri menù ↗</a></div>
     <div class="mtabs" id="mTabs"><button data-mt="p" class="on">Piatti</button><button data-mt="r">Recensioni <b id="fbBdg" hidden></b></button><button data-mt="c">Contatti</button><button data-mt="s">Statistiche</button><button data-mt="q">QR e link</button></div>
@@ -546,6 +560,7 @@ body{padding-bottom:96px}
     <div class="bh"><div style="min-width:0"><h2 id="bName"></h2><p class="meta" id="bWhen"></p><div id="bTags" style="margin-top:6px"></div><p class="meta" id="bPh"></p></div><div class="bact" id="bAct"></div></div>
     <div class="btbl"><span class="tb" id="bTbl"></span><button type="button" class="btn" id="bLock"></button></div>
     <div class="schips" id="bSt"></div>
+    <div id="bMenu" class="bmenu"></div>
     <div class="tabs2"><button data-bt="p" class="on">Prenotazione</button><button data-bt="c">Cliente</button></div>
     <div id="bP"></div>
     <div id="bC" hidden></div>
@@ -677,7 +692,7 @@ const GG=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sa
 const MM=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const fmtLong=s=>{const d=parse(s);return GG[d.getDay()]+' '+d.getDate()+' '+MM[d.getMonth()]};
 const fmtShort=s=>{const d=parse(s);return GG[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MM[d.getMonth()].slice(0,3)};
-const SRC=['Telefono','WhatsApp','TheFork','Google','Sito','Instagram','Facebook','Meta','ChatGPT','TikTok','Di persona','Altro'];
+const SRC=['Telefono','WhatsApp','TheFork','Google','Sito','Instagram','Facebook','Meta','Metamenu','Metabirra','Metaglutine','ChatGPT','TikTok','Di persona','Altro'];
 const STS=[['confermata','Prenotato','#e3c84a'],['parziale','Arrivo parziale','#8fd3f4'],['arrivata','Arrivato','#22c7d6'],['tavolo','Al tavolo','#a98ee0'],['conto','Conto','#c8b3a0'],['liberato','Liberato','#b9b9b9'],['noshow','Mancata presentazione','#d93a2b'],['cancellata','Cancellata','#8a8a8a']];
 const STL=Object.fromEntries(STS.map(x=>[x[0],x[1]])),STC=Object.fromEntries(STS.map(x=>[x[0],x[2]]));
 const ST={...STL,confermata:''};
@@ -795,7 +810,7 @@ function render(){
   $('#sA').textContent=list.filter(b=>VISIT.has(b.status)).reduce((s,b)=>s+(+b.people||0),0);
   $('#sF').textContent=Math.max(0,cfg.capacity-cv);
   document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));
-  $('#q').hidden=$('#list').hidden=$('#quick').hidden=tab!=='list';$('#req').hidden=tab!=='list'||!reqs.length;$('#sala').hidden=tab!=='sala';$('#cli').hidden=tab!=='cli';if(tab==='cli')renderCli();$('#spesa').hidden=tab!=='spesa';if(tab==='spesa')renderSpesa();$('#menuV').hidden=tab!=='menu';if(tab==='menu')renderMenuV();const off=tab==='spesa'||tab==='cli'||tab==='menu';document.querySelector('section.day').hidden=tab==='menu';document.querySelector('.sum').hidden=off;$('#svc').hidden=off;$('#banner').hidden=off;$('#addBtn').hidden=tab==='spesa'||tab==='menu';
+  $('#q').hidden=$('#list').hidden=$('#quick').hidden=tab!=='list';$('#req').hidden=tab!=='list'||!reqs.length;$('#sala').hidden=tab!=='sala';$('#cli').hidden=tab!=='cli';if(tab==='cli')renderCli();$('#spesa').hidden=tab!=='spesa';if(tab==='spesa')renderSpesa();$('#menuV').hidden=tab!=='menu';if(tab==='menu')renderMenuV();$('#repV').hidden=tab!=='rep';if(tab==='rep')renderRep();$('#repBtn').hidden=!isOwner();const off=tab==='spesa'||tab==='cli'||tab==='menu'||tab==='rep';document.querySelector('section.day').hidden=tab==='menu'||tab==='rep';document.querySelector('.sum').hidden=off;$('#svc').hidden=off;$('#banner').hidden=off;$('#addBtn').hidden=tab==='spesa'||tab==='menu'||tab==='rep';
   const L=$('#list');
   if(!ready){L.innerHTML='<p class="empty">Caricamento prenotazioni…</p>';return}
   if(q){
@@ -1124,7 +1139,14 @@ $('#fName').addEventListener('change',cliInfo);$('#fPhone').addEventListener('ch
 /* ---- scheda prenotazione ---- */
 let bkId=null,bTab='p';
 function openBk(id){if(!getB(id))return;bkId=id;bTab='p';renderBk();$('#bkSheet').classList.add('open')}
-function renderBk(){
+const MENU_OPT=[['990','Menù 9,90'],['25','Menù 25'],['altro','Altro']];
+async function renderBkMenu(){const b=getB(bkId);if(!b)return;const m=b.menu||'';
+  $('#bMenu').innerHTML='<span>Ha preso:</span>'+MENU_OPT.map(([k,l])=>`<button type="button" data-mn="${k}" class="${m===k?'on':''}">${l}</button>`).join('')+(isOwner()?`<span style="margin-left:6px">Conto €</span><input id="bConto" inputmode="decimal" placeholder="solo tu">`:'');
+  if(isOwner()){const id=bkId;try{const s=await db.doc('conti/'+id).get();if(bkId===id&&$('#bConto'))$('#bConto').value=s.exists&&s.data().euro!=null?String(s.data().euro).replace('.',','):''}catch(_){}}}
+$('#bMenu').addEventListener('click',e=>{const t=e.target.closest('[data-mn]');if(!t)return;const b=getB(bkId);if(!b)return;const v=(b.menu||'')===t.dataset.mn?'':t.dataset.mn;updBk({menu:v},v?'Menù: '+MENU_OPT.find(x=>x[0]===v)[1]:'Menù tolto')});
+$('#bMenu').addEventListener('change',async e=>{if(e.target.id!=='bConto'||!isOwner())return;const raw=e.target.value.trim(),v=raw===''?null:+raw.replace(',','.');if(raw!==''&&!(v>=0))return toast('Importo non valido');
+  try{if(v==null)await db.doc('conti/'+bkId).delete();else await db.doc('conti/'+bkId).set({euro:v,date:(getB(bkId)||{}).date||'',at:new Date().toISOString()});toast(v==null?'Conto tolto':'Conto salvato')}catch(err){toast(errMsg(err))}});
+function renderBk(){setTimeout(renderBkMenu,0);
   const b0=getB(bkId);if(!b0)return;const b={id:bkId,...b0},st=b.status||'confermata';
   const c=cIndex().get(ckey(b)),P=planShow(b.date),a=P.as.get(bkId);
   $('#bName').textContent=c?cName(c):b.name;
@@ -1400,6 +1422,116 @@ $('#svcOpen').addEventListener('click',()=>{renderSvc();$('#svcSheet').classList
 $('#sumIco').addEventListener('click',()=>{renderSum();$('#sumSheet').classList.add('open')});
 $('#dTitle').addEventListener('click',()=>$('#calBtn').click());
 
+/* ---- REPORT PUBBLICITÀ (solo titolare) ---- */
+const AD_KEYS=[['metamenu','Meta · menù 9,90'],['metabirra','Meta · menù 25 birra'],['metaglutine','Meta · senza glutine'],['meta','Meta · altro']];
+const RWD=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+let repFrom=null,repTo=null,repQ='week',repDay=null,repCache=null;
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const monOf=s=>{const d=parse(s),k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return iso(d)};
+const eu=n=>n==null||!isFinite(n)?'–':'€ '+(+n).toFixed(2).replace('.',',');
+const pc=n=>n==null||!isFinite(n)?'–':Math.round(n*100)+'%';
+function repRange(q){const t=today;if(q==='week'){const m=monOf(t);return[m,addD(m,6)]}if(q==='prev'){const m=addD(monOf(t),-7);return[m,addD(m,6)]}if(q==='month'){return[t.slice(0,8)+'01',t]}if(q==='30')return[addD(t,-29),t];return[repFrom,repTo]}
+const srcName=b=>{const s=String(b.source||'Altro').trim()||'Altro';return s.charAt(0).toUpperCase()+s.slice(1)};
+const adKey=src=>{const k=src.toLowerCase();return AD_KEYS.some(a=>a[0]===k)?k:null};
+async function repLoad(from,to){const pf=addD(monOf(to),-7),lo=from<pf?from:pf;
+  const [bs,ad,ct]=await Promise.all([
+    db.collection('bookings').where('date','>=',lo).where('date','<=',to).get(),
+    db.collection('pubblicita').where('d','>=',lo).where('d','<=',to).get(),
+    db.collection('conti').where('date','>=',lo).where('date','<=',to).get().catch(()=>({docs:[]}))]);
+  const B=bs.docs.map(d=>({id:d.id,...d.data()})),A=new Map(ad.docs.map(d=>[d.id,d.data()])),C=new Map(ct.docs.map(d=>[d.id,+d.data().euro]));
+  return{B,A,C,lo,to}}
+function repStats(D,from,to,filt){
+  const B=D.B.filter(b=>b.date>=from&&b.date<=to&&(!filt||filt(b))),days=[...D.A.entries()].filter(([d])=>d>=from&&d<=to);
+  const spendOf=k=>days.reduce((s,[,x])=>s+(+x[k]||0),0),spend=AD_KEYS.reduce((s,[k])=>s+spendOf(k),0),inc=days.reduce((s,[,x])=>s+(+x.incasso||0),0);
+  const act=B.filter(b=>b.status!=='cancellata');
+  const pres=act.filter(b=>VISIT.has(b.status)),ns=act.filter(b=>b.status==='noshow');
+  const cov=a=>a.reduce((s,b)=>s+(+b.people||0),0);
+  // incasso per coperto: conto del tavolo se c'è, altrimenti quota dell'incasso serata
+  const presByDay={};pres.forEach(b=>{presByDay[b.date]=(presByDay[b.date]||0)+(+b.people||0)});
+  const revOf=b=>{if(D.C.has(b.id))return D.C.get(b.id);const x=D.A.get(b.date);if(!x||!(+x.incasso)||!presByDay[b.date])return null;const conti=pres.filter(o=>o.date===b.date&&D.C.has(o.id));const rest=(+x.incasso)-conti.reduce((s,o)=>s+D.C.get(o.id),0),rc=presByDay[b.date]-cov(conti);return rc>0?Math.max(0,rest)*(+b.people||0)/rc:null};
+  return{B,act,pres,ns,cov,spend,spendOf,inc,revOf,days}}
+function rowFor(name,list,st,ad){const a=list.filter(b=>b.status!=='cancellata'),p=a.filter(b=>VISIT.has(b.status)),n=a.filter(b=>b.status==='noshow'),c=st.cov(a),pc_=st.cov(p);
+  let rv=0,rc=0;p.forEach(b=>{const r=st.revOf(b);if(r!=null){rv+=r;rc+=(+b.people||0)}});
+  const sp=ad?(ad==='*'?st.spend:st.spendOf(ad)):null;
+  const m=k=>a.filter(b=>b.menu===k).length;
+  return{name,pr:a.length,c,pp:p.length,pc:pc_,ns:n.length,nsr:(p.length+n.length)?n.length/(p.length+n.length):null,canc:list.length-a.length,m9:m('990'),m25:m('25'),mx:m('altro'),rpc:rc?rv/rc:null,sp,cpb:sp!=null&&a.length?sp/a.length:null,cpc:sp!=null&&c?sp/c:null,cpp:sp!=null&&pc_?sp/pc_:null}}
+function renderRep(){const V=$('#repV');if(!isOwner()){V.innerHTML='<p class="empty">Il report è visibile solo al titolare.</p>';return}
+  if(repQ!=='custom'){[repFrom,repTo]=repRange(repQ)}if(!repDay)repDay=sel<=today?sel:today;
+  V.innerHTML=`<h2>Report pubblicità</h2>
+  <div class="rpq">${[['week','Questa settimana'],['prev','Settimana scorsa'],['month','Questo mese'],['30','Ultimi 30 giorni']].map(([k,l])=>`<button type="button" data-rq="${k}" class="${repQ===k?'on':''}">${l}</button>`).join('')}</div>
+  <div class="rdates"><input type="date" id="rFrom" value="${repFrom}"> → <input type="date" id="rTo" value="${repTo}"></div>
+  <div class="rbox"><b>Dati del giorno</b> <span class="rnote">(spesa Meta e incasso, li vedi solo tu)</span>
+    <div class="rdates" style="margin:8px 0"><input type="date" id="rDay" value="${repDay}"><span class="rnote" id="rDayW"></span></div>
+    <div class="rform">${AD_KEYS.map(([k,l])=>`<label>${l} €<input data-ad="${k}" inputmode="decimal"></label>`).join('')}<label style="grid-column:1/-1">Incasso della serata €<input data-ad="incasso" inputmode="decimal"></label></div>
+    <button type="button" class="btn pri" id="rSave" style="margin-top:10px">Salva dati del giorno</button></div>
+  <div id="rOut"><p class="empty">Carico i dati…</p></div>`;
+  repFillDay();repRun()}
+async function repFillDay(){const d=$('#rDay').value;$('#rDayW').textContent=GG[parse(d).getDay()];try{const s=await db.doc('pubblicita/'+d).get();const x=s.exists?s.data():{};document.querySelectorAll('#repV [data-ad]').forEach(i=>{const v=x[i.dataset.ad];i.value=v!=null&&v!==''?String(v).replace('.',','):''})}catch(_){}}
+async function repRun(){const O=$('#rOut');if(!O)return;let D;try{D=await repLoad(repFrom,repTo)}catch(e){O.innerHTML=`<p class="empty">${esc(errMsg(e))}</p>`;return}repCache=D;
+  const st=repStats(D,repFrom,repTo),srcs=[...new Set(st.B.map(srcName))].sort((a,b)=>{const ma=a.toLowerCase().startsWith('meta'),mb=b.toLowerCase().startsWith('meta');return ma!==mb?(ma?-1:1):a.localeCompare(b)});
+  const rows=srcs.map(n=>rowFor(n,st.B.filter(b=>srcName(b)===n),st,adKey(n)));
+  const metaL=st.B.filter(b=>srcName(b).toLowerCase().startsWith('meta')),metaR=rowFor('Meta (tutti gli annunci)',metaL,st,'*'),tot=rowFor('Totale',st.B,st,null);
+  const presC=st.cov(st.pres);
+  let h=`<div class="rpk"><div><b>${tot.pr}</b><span>prenotazioni</span></div><div><b>${tot.c}</b><span>coperti prenotati</span></div><div><b>${tot.pc}</b><span>coperti presenti</span></div>
+  <div><b>${pc(tot.nsr)}</b><span>no-show</span></div><div><b>${eu(st.inc)}</b><span>incasso</span></div><div><b>${eu(st.spend)}</b><span>spesa Meta</span></div>
+  <div><b>${st.inc?pc(st.spend/st.inc):'–'}</b><span>pubblicità su incasso</span></div><div><b>${eu(metaR.cpb)}</b><span>costo per pren. Meta</span></div><div><b>${eu(tot.rpc)}</b><span>incasso medio/coperto</span></div></div>`;
+  const und=st.act.filter(b=>!VISIT.has(b.status)&&b.status!=='noshow'&&b.date<today).length;
+  if(und)h+=`<p class="rnote">⚠ ${und} prenotazioni passate non sono segnate né come arrivate né come no-show: segnale per avere il report giusto.</p>`;
+  // per provenienza
+  const tr=r=>`<tr class="${r.name.toLowerCase().startsWith('meta')?'meta':''}${r.name==='Totale'?' tot':''}"><td>${esc(r.name)}</td><td>${r.pr}</td><td>${r.c}</td><td>${r.pc}</td><td>${pc(r.nsr)}</td><td>${r.m9}/${r.m25}/${r.mx}</td><td>${eu(r.rpc)}</td><td>${r.sp!=null?eu(r.sp):''}</td><td>${r.sp!=null?eu(r.cpb):''}</td><td>${r.sp!=null?eu(r.cpc):''}</td><td>${r.sp!=null?eu(r.cpp):''}</td></tr>`;
+  h+=`<h3>Per provenienza</h3><div class="rtb"><table><tr><th>Provenienza</th><th>Pren.</th><th>Coperti</th><th>Presenti</th><th>No-show</th><th>9,90/25/altro</th><th>Incasso/coperto</th><th>Spesa</th><th>€/pren.</th><th>€/coperto</th><th>€/presente</th></tr>${rows.map(tr).join('')}${metaL.length||st.spend?tr(metaR):''}${tr(tot)}</table></div>
+  <p class="rnote">Presenti = coperti arrivati. No-show = mancate presentazioni su (presenti + no-show). Incasso/coperto usa il conto del tavolo quando l'hai segnato, altrimenti divide l'incasso della serata tra i coperti presenti.</p>`;
+  // giorni della settimana
+  const wds=[2,3,4,5,6,0];
+  h+=`<h3>Per giorno della settimana</h3><div class="rtb"><table><tr><th></th>${wds.map(w=>`<th>${RWD[w]}</th>`).join('')}</tr>`;
+  const wrow=(lbl,f)=>`<tr><td>${lbl}</td>${wds.map(w=>`<td${[4,5,6].includes(w)?' style="font-weight:700"':''}>${f(w)}</td>`).join('')}</tr>`;
+  const byW=w=>st.act.filter(b=>parse(b.date).getDay()===w),dW=w=>st.days.filter(([d])=>parse(d).getDay()===w);
+  h+=wrow('Prenotazioni',w=>byW(w).length)+wrow('Coperti',w=>st.cov(byW(w)))+wrow('Presenti',w=>st.cov(byW(w).filter(b=>VISIT.has(b.status))))
+    +wrow('No-show',w=>{const a=byW(w),p=a.filter(b=>VISIT.has(b.status)).length,n=a.filter(b=>b.status==='noshow').length;return pc((p+n)?n/(p+n):null)})
+    +wrow('Incasso',w=>{const v=dW(w).reduce((s,[,x])=>s+(+x.incasso||0),0);return v?eu(v):'–'})
+    +wrow('Spesa Meta',w=>{const v=dW(w).reduce((s,[,x])=>s+AD_KEYS.reduce((t,[k])=>t+(+x[k]||0),0),0);return v?eu(v):'–'});
+  h+=`<tr><td colspan="7" style="text-align:left;color:var(--mute);font-size:12px">Coperti per provenienza</td></tr>`;
+  for(const n of srcs)h+=wrow(esc(n),w=>{const v=st.cov(byW(w).filter(b=>srcName(b)===n));return v||'·'});
+  h+=`</table></div>`;
+  // settimana vs precedente
+  const wk=monOf(repTo),pw=addD(wk,-7),A=repStats(D,wk,addD(wk,6)),P=repStats(D,pw,addD(pw,6));
+  const dl=(a,b,inv)=>{if(!b&&!a)return'';const d=a-b;if(!d)return'<span class="rnote">=</span>';const g=inv?d<0:d>0;return `<span class="${g?'rup':'rdn'}">${d>0?'+':''}${Number.isInteger(d)?d:d.toFixed(2).replace('.',',')}</span>`};
+  const nsr=S=>{const p=S.pres.length,n=S.ns.length;return(p+n)?n/(p+n):0};
+  const fd=s=>{const d=parse(s);return d.getDate()+'/'+(d.getMonth()+1)};
+  h+=`<h3>Settimana ${fd(wk)}–${fd(addD(wk,6))} vs precedente</h3><div class="rtb"><table><tr><th></th><th>Questa</th><th>Precedente</th><th>Diff.</th></tr>
+  <tr><td>Prenotazioni</td><td>${A.act.length}</td><td>${P.act.length}</td><td>${dl(A.act.length,P.act.length)}</td></tr>
+  <tr><td>Coperti</td><td>${A.cov(A.act)}</td><td>${P.cov(P.act)}</td><td>${dl(A.cov(A.act),P.cov(P.act))}</td></tr>
+  <tr><td>Presenti</td><td>${A.cov(A.pres)}</td><td>${P.cov(P.pres)}</td><td>${dl(A.cov(A.pres),P.cov(P.pres))}</td></tr>
+  <tr><td>No-show</td><td>${pc(nsr(A))}</td><td>${pc(nsr(P))}</td><td></td></tr>
+  <tr><td>Incasso</td><td>${eu(A.inc)}</td><td>${eu(P.inc)}</td><td>${dl(A.inc,P.inc)}</td></tr>
+  <tr><td>Spesa Meta</td><td>${eu(A.spend)}</td><td>${eu(P.spend)}</td><td>${dl(A.spend,P.spend,true)}</td></tr>
+  <tr><td>% pubblicità</td><td>${A.inc?pc(A.spend/A.inc):'–'}</td><td>${P.inc?pc(P.spend/P.inc):'–'}</td><td></td></tr>`;
+  const ws=[...new Set([...A.act,...P.act].map(srcName))].sort();
+  for(const n of ws){const a=A.cov(A.act.filter(b=>srcName(b)===n)),b=P.cov(P.act.filter(x=>srcName(x)===n));h+=`<tr><td>Coperti ${esc(n)}</td><td>${a}</td><td>${b}</td><td>${dl(a,b)}</td></tr>`}
+  h+=`</table></div>`;
+  // elenco prenotazioni
+  const L=[...st.B].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const esito=b=>b.status==='cancellata'?'Cancellata':b.status==='noshow'?'No-show':VISIT.has(b.status)?'Presente':b.date<today?'Da segnare':'In attesa';
+  const mn=b=>({990:'9,90',25:'25',altro:'Altro'})[b.menu]||'';
+  const cd=b=>{const c=b.createdAt;const v=c&&c.toDate?c.toDate():c?new Date(c):null;return v&&!isNaN(v)?fd(iso(v))+'/'+String(v.getFullYear()).slice(2):''};
+  h+=`<h3>Prenotazioni (${L.length}) <button type="button" class="btn mini" id="rCsv" style="float:right;min-height:34px;padding:0 10px;font-size:13px">Esporta CSV</button></h3><div class="rtb" style="max-height:420px;overflow:auto"><table><tr><th>Serata</th><th>Giorno</th><th>Prenotata il</th><th>Nome</th><th>Coperti</th><th>Provenienza</th><th>Esito</th><th>Menù</th></tr>
+  ${L.map(b=>`<tr><td>${fd(b.date)}</td><td>${RWD[parse(b.date).getDay()]}</td><td>${cd(b)}</td><td style="text-align:left">${esc(b.name||'')}</td><td>${+b.people||0}</td><td style="text-align:left">${esc(srcName(b))}</td><td>${esito(b)}</td><td>${mn(b)}</td></tr>`).join('')}</table></div>`;
+  // link annunci
+  const base=new URL('prenota',location.href).href;
+  h+=`<h3>Link per gli annunci</h3>${[['metamenu','Promo menù 9,90'],['metabirra','Menù 25 con birra no stop'],['metaglutine','Senza glutine'],['meta','Meta generico']].map(([k,l],i)=>`<div class="rnote" style="margin-top:8px">${l}</div><div class="rlink"><input readonly id="rl${i}" value="${base}?da=${k}"><button type="button" class="btn mini" data-copy="rl${i}" style="min-height:38px;padding:0 10px">Copia</button></div>`).join('')}`;
+  O.innerHTML=h;
+  repCsv=()=>{const rws=[['Prenotata il','Serata','Giorno','Nome','Coperti','Provenienza','Esito','Menù','Conto €']].concat(L.map(b=>[cd(b),b.date,GG[parse(b.date).getDay()],b.name||'',+b.people||0,srcName(b),esito(b),mn(b),D.C.has(b.id)?String(D.C.get(b.id)).replace('.',','):'']));
+    const csv=rws.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=`report-blackout-${repFrom}_${repTo}.csv`;a.click()}}
+let repCsv=()=>{};
+$('#repV').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.rq){repQ=t.dataset.rq;renderRep()}
+  else if(t.id==='rCsv')repCsv();
+  else if(t.dataset.copy){const i=$('#'+t.dataset.copy);try{await navigator.clipboard.writeText(i.value);toast('Link copiato')}catch(_){i.select()}}
+  else if(t.id==='rSave'){const d=$('#rDay').value;if(!d)return;const o={d,by:who(),at:new Date().toISOString()};let bad=false;
+    document.querySelectorAll('#repV [data-ad]').forEach(i=>{const r=i.value.trim();if(r==='')o[i.dataset.ad]=null;else{const v=+r.replace(',','.');if(!(v>=0))bad=true;o[i.dataset.ad]=v}});
+    if(bad)return toast('Controlla gli importi');t.disabled=true;try{await db.doc('pubblicita/'+d).set(o);toast('Dati del '+d.split('-').reverse().join('/')+' salvati');repRun()}catch(err){toast(errMsg(err))}finally{t.disabled=false}}});
+$('#repV').addEventListener('change',e=>{const t=e.target;if(t.id==='rDay'){repDay=t.value;repFillDay()}else if(t.id==='rFrom'||t.id==='rTo'){repQ='custom';repFrom=$('#rFrom').value;repTo=$('#rTo').value;if(repFrom&&repTo&&repFrom<=repTo){document.querySelectorAll('#repV [data-rq]').forEach(b=>b.classList.remove('on'));repRun()}}});
+$('#repBtn').addEventListener('click',()=>{tab='rep';render();scrollTo({top:0})});
 /* ---- MENU DIGITALE ---- */
 const MLANG=[['en','Inglese'],['es','Spagnolo'],['fr','Francese'],['de','Tedesco'],['pt','Portoghese'],['nl','Olandese'],['ru','Russo'],['zh','Cinese'],['ja','Giapponese'],['ko','Coreano'],['ar','Arabo'],['el','Greco']];
 const MAL={glutine:'Glutine',crostacei:'Crostacei',uova:'Uova',pesce:'Pesce',arachidi:'Arachidi',soia:'Soia',latte:'Latte',fruttaguscio:'Frutta a guscio',sedano:'Sedano',senape:'Senape',sesamo:'Sesamo',solfiti:'Solfiti',lupini:'Lupini',molluschi:'Molluschi',mais:'Mais'};
@@ -1699,7 +1831,7 @@ $('#qOut').addEventListener('click',async e=>{
 render();
 
 /* ---- sync ---- */
-setTimeout(function t(){if(window.__who){$('#whoT').textContent=window.__who.charAt(0).toUpperCase();$('#outBtn').title='Connesso come '+window.__who}else setTimeout(t,500)},500);
+setTimeout(function t(){if(window.__who){$('#whoT').textContent=window.__who.charAt(0).toUpperCase();$('#repBtn').hidden=window.__who!=='titolare';$('#outBtn').title='Connesso come '+window.__who}else setTimeout(t,500)},500);
 (async()=>{
   if(typeof claude==='undefined'||!claude.use){setSync('off','Offline');banner('Sincronizzazione non disponibile.');ready=true;render();return}
   db=await claude.use('db');
