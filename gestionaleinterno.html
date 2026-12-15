@@ -769,7 +769,7 @@ function card(b,showDate,P){
   <span class="rt${a&&a.man?' lk':''}">${tbl}</span><span class="rp">${esc(b.people)}p</span><button type="button" class="stp" data-act="st" style="--c:${STC[st]}">${SS[st]||''}</button></div>
   <div class="rx">${tags?`<div class="tg">${tags}${b.online?'<em class="src on">online</em>':''}</div>`:''}${b.notes?`<p class="note">${esc(b.notes)}</p>`:''}${m.note?`<p class="note">Cliente: ${esc(m.note)}</p>`:''}
   <p class="lg">${esc(b.source==='TheFork'?'TheFork':b.source||'')}${b.phone?' · '+esc(b.phone):''}${(b.log||[]).length?' · '+esc(b.log[b.log.length-1].a)+' da '+esc(b.log[b.log.length-1].by||'')+' '+esc(fmtWhen(b.log[b.log.length-1].at).split(' ')[1]||''):''}</p>
-  <div class="rxb"><button type="button" class="btn" data-act="edit">Apri scheda</button>${b.phone?`<a class="btn" href="tel:${esc(String(b.phone).replace(/[^\d+]/g,''))}">Chiama</a><a class="btn" href="${esc(waLink(b))}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="${esc(revLink(b,id))}" target="_blank" rel="noopener">⭐ Recensione</a>`:''}</div></div>
+  <div class="rxb"><button type="button" class="btn" data-act="edit">Apri scheda</button>${b.phone?`<a class="btn" href="tel:${esc(String(b.phone).replace(/[^\d+]/g,''))}">Chiama</a><a class="btn" href="${esc(waLink(b))}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="${esc(revLink(b,b.id))}" target="_blank" rel="noopener">⭐ Recensione</a>`:''}</div></div>
   </div></article>`;
 }
 function render(){
