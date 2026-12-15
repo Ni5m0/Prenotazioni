@@ -90,7 +90,7 @@ input[type=date]{color-scheme:dark}
 <body>
 <main>
   <header><button class="back" id="back" aria-label="Indietro" disabled>‹</button><a href="./" aria-label="Home Black-Out"><img src="logo.png" alt="Black-Out · Handmade food &amp; mixology cocktail"></a>
-    <nav class="hnav"><a href="https://www.leggimenu.it/menu/black-out" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 3h11l3 3v15H5z"/><path d="M9 9h7M9 13h7M9 17h4"/></svg>Menù</a><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Info</a></nav></header>
+    <nav class="hnav"><a href="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 3h11l3 3v15H5z"/><path d="M9 9h7M9 13h7M9 17h4"/></svg>Menù</a><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Info</a></nav></header>
   <div id="flow">
     <h1 id="title">Scegli il giorno</h1>
     <p class="mvb" id="mvBan" hidden></p>
@@ -129,7 +129,7 @@ input[type=date]{color-scheme:dark}
         </fieldset>
         <p class="info" id="info2" hidden></p>
         <p class="info" id="info"></p>
-        <label class="chk"><input type="checkbox" id="ok"><span>Accetto che nome e numero vengano usati solo per gestire questa prenotazione.</span></label>
+        <p class="okn" style="font-size:14px;color:var(--mute,#a79e8b);margin:14px 2px 0;line-height:1.45">Confermando la prenotazione accetti che nome e numero vengano usati solo per gestire questa prenotazione.</p>
         <p class="err" id="err" role="alert"></p>
         <button class="btn" id="send">INVIA LA PRENOTAZIONE</button>
       </form>
@@ -255,7 +255,7 @@ $('#f').addEventListener('submit',async e=>{
   if(!timesFor(date).includes(time)){err.textContent='Questo orario non è più disponibile: scegline un altro.';return}
   if(name.length<2)return err.textContent='Scrivi il tuo nome.';
   if(phone.replace(/\D/g,'').length<8)return err.textContent='Scrivi un numero di cellulare valido.';
-  if(!$('#ok').checked)return err.textContent='Spunta il consenso per inviare la prenotazione.';
+
   const auto=mode==='online'&&canAuto();
   const b=$('#send');b.disabled=true;b.textContent='INVIO…';
   try{
