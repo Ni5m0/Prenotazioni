@@ -178,6 +178,8 @@ $('#menu').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');i
   b.classList.toggle('on',add);b.textContent=add?'❤':'♡';dockUp();if(add)stat('f.'+id);saveGusti()});
 function sheet(id,open){$(id).hidden=!open}
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)s.hidden=true}));
+try{history.pushState({bo:1},'')}catch(_){}
+addEventListener('popstate',()=>{const op=[...document.querySelectorAll('.sheet')].find(x=>!x.hidden);if(op){op.hidden=true;history.pushState({bo:1},'');return}history.back()});
 $('#lngBtn').addEventListener('click',()=>{$('#langs').innerHTML=LANGS.map(([c,n,f])=>`<button data-l="${c}" class="${c===L?'on':''}">${f} ${esc(n)}</button>`).join('');sheet('#lngS',1)});
 $('#langs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;L=b.dataset.l;try{localStorage.setItem('bo_lang',L)}catch(_){}sheet('#lngS',0);render();stat('l.'+L)});
 $('#dockFav').addEventListener('click',()=>$('#favBtn').click());

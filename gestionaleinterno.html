@@ -719,6 +719,13 @@ function plan(date,extra){
   const lost=r=>r.un.reduce((s,b)=>s+(+b.people||0),0);
   return lost(B)<lost(A)?B:A;
 }
+/* Assegnazione automatica dei tavoli disattivata: si mostrano solo i tavoli scelti a mano.
+   Il calcolo completo resta solo per capire se c'è posto (conferme online, orari liberi). */
+const AUTOTAV=false;
+function planShow(date){const P=plan(date);if(AUTOTAV)return P;
+  const as=new Map([...P.as].filter(([,a])=>a.man)),occ=new Map();
+  for(const[t,l]of P.occ){const f=l.filter(o=>as.has(o.b.id));if(f.length)occ.set(t,f)}
+  return{...P,as,occ}}
 function changes(P){
   const ev=[],arr=[...P.as.values()],key=ids=>ids.join('+');
   for(const a of arr){
@@ -795,7 +802,7 @@ function render(){
     const k=q.toLowerCase(),res=[];
     for(const m of[all,old])for(const[id,b]of m)if([b.name,b.phone,b.notes,b.table].some(v=>String(v||'').toLowerCase().includes(k)))res.push({id,...b});
     res.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
-    const pc=new Map(),pf=d=>{if(!pc.has(d))pc.set(d,plan(d));return pc.get(d)};
+    const pc=new Map(),pf=d=>{if(!pc.has(d))pc.set(d,planShow(d));return pc.get(d)};
     L.innerHTML=res.length?`<p class="lbl">${res.length} risultati (ultimi 60 giorni e futuri)</p>`+res.map(b=>card(b,true,pf(b.date))).join(''):'<p class="empty">Nessuna prenotazione trovata.</p>';
     return;
   }
@@ -806,7 +813,7 @@ function render(){
    document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===tab));}
   if(bkId&&$('#bkSheet').classList.contains('open'))renderBk();
   if($('#sumSheet').classList.contains('open'))renderSum();
-  const P=plan(sel);renderSala(P,list);if(reqs.length)renderReq();
+  const P=planShow(sel);renderSala(P,list);if(reqs.length)renderReq();
   if(!list.length){L.innerHTML='<p class="empty">Nessuna prenotazione per questo giorno.<br>Tocca “+ Nuova prenotazione” per aggiungerne una.</p>';return}
   const groups=new Map();for(const b of list){if(!groups.has(b.time))groups.set(b.time,[]);groups.get(b.time).push(b)}
   L.innerHTML=[...groups].map(([t,g])=>`<section class="tgr${colT.has(t)?' col':''}" data-tg="${esc(t)}"><div class="tgh" data-tgh="${esc(t)}"><span class="tpl">${esc(t||'—')}</span><span class="tgi">${IC_TBL.replace('16','18').replace('16','18')} ${g.filter(active).length}</span><span class="tgi">${IC_PER} ${covers(g)}p</span><span class="chev">⌃</span></div>${g.map(b=>card(b,false,P)).join('')}</section>`).join('');
@@ -857,14 +864,15 @@ function renderSala(P,list){
   let h='';
   if(P.un.length)h+=`<div class="alert"><b>Overbooking:</b> nessun tavolo libero per ${P.un.map(b=>`${esc(b.name)} (${b.people}p, ${esc(b.time)})`).join(', ')}. Sposta l'orario o assegna i tavoli a mano.</div>`;
   if(P.conf.length)h+=`<div class="alert"><b>Tavoli sovrapposti:</b> ${P.conf.map(b=>`${esc(b.name)} (${esc(manualIds(b).join('+'))}, ${esc(b.time)})`).join(', ')} — il tavolo scelto a mano è già occupato in quell'orario.</div>`;
-  if(!P.un.length&&!P.conf.length)h+=`<div class="good">Tutte le prenotazioni hanno un tavolo. Ogni tavolo resta occupato ${P.dur} minuti, più ${+cfg.buffer||0} minuti per riapparecchiare.</div>`;
+  if(!AUTOTAV){const na=list.filter(b=>active(b)&&!P.as.has(b.id));if(na.length)h+=`<div class="alert" style="border-color:var(--line)"><b>Senza tavolo (${na.length}):</b> ${na.map(b=>`${esc(b.name)} ${b.people}p ${esc(b.time)}`).join(', ')}. Apri la prenotazione e scegli il tavolo.</div>`}
+  if(AUTOTAV&&!P.un.length&&!P.conf.length)h+=`<div class="good">Tutte le prenotazioni hanno un tavolo. Ogni tavolo resta occupato ${P.dur} minuti, più ${+cfg.buffer||0} minuti per riapparecchiare.</div>`;
   const ev=changes(P);
   h+=`<h2 class="sec">Cambi tavoli della serata</h2>`+(ev.length?`<ul class="chg">${ev.map(e=>`<li><time>${hm(e.t)}</time><span>${e.txt}</span></li>`).join('')}</ul>`:'<p class="lbl">Nessun tavolo da unire, separare o riapparecchiare.</p>');
   const vals=[...P.as.values()];
   const lo=Math.floor(Math.min(1140,...vals.map(a=>a.s))/30)*30,hi=Math.ceil(Math.max(1410,...vals.map(a=>a.e))/30)*30,span=hi-lo;
   const X=v=>((v-lo)/span*100).toFixed(2)+'%';
   const ticks=[];for(let v=lo;v<=hi;v+=30)ticks.push(v);
-  h+=`<h2 class="sec">Occupazione tavoli</h2><div class="legend"><span>Assegnato in automatico</span><span class="m">Scelto a mano</span></div><div class="scroll"><div class="tl"><div class="tlh">${ticks.map(v=>`<span style="left:${X(v)}">${hm(v)}</span>`).join('')}</div>`;
+  h+=`<h2 class="sec">Occupazione tavoli</h2><div class="legend"><span class="m">Tavolo assegnato</span></div><div class="scroll"><div class="tl"><div class="tlh">${ticks.map(v=>`<span style="left:${X(v)}">${hm(v)}</span>`).join('')}</div>`;
   for(const f of files()){
     h+=`<div class="tlf">${esc(f.n||'Senza fila')}</div>`;
     for(const t of f.l){
@@ -923,6 +931,12 @@ function openForm(id,pre){
 const closeAll=()=>document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeAll));
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)closeAll()}));
+/* tasto Indietro del telefono: chiude la finestra aperta invece di uscire */
+try{history.pushState({bo:1},'')}catch(_){}
+addEventListener('popstate',()=>{const op=document.querySelector('.sheet.open');
+  if(op){closeAll();history.pushState({bo:1},'');return}
+  if(typeof tab!=='undefined'&&tab!=='list'){tab='list';render();scrollTo({top:0});history.pushState({bo:1},'');return}
+  history.back()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 $('#fTurni').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){$('#fTime').value=t.dataset.t;chips();hint()}});
 $('#fTime').addEventListener('input',()=>{chips();hint()});
@@ -967,7 +981,7 @@ $('#list').addEventListener('click',async e=>{
   const status=cur.status===target?'confermata':target;
   b.disabled=true;
   const upd=withLog(cur,STL[status]||status,{status,updatedAt:new Date().toISOString(),...sig('stato')});
-  if(status==='arrivata'&&!manualIds(cur).length){const a=plan(cur.date).as.get(id);if(a)upd.tables=a.ids}
+  if(AUTOTAV&&status==='arrivata'&&!manualIds(cur).length){const a=plan(cur.date).as.get(id);if(a)upd.tables=a.ids}
   try{await db.doc('bookings/'+id).update(upd);if(cur.date<winStart)loadOld(cur.date)}catch(err){toast(errMsg(err))}finally{b.disabled=false}
 });
 
@@ -1112,7 +1126,7 @@ let bkId=null,bTab='p';
 function openBk(id){if(!getB(id))return;bkId=id;bTab='p';renderBk();$('#bkSheet').classList.add('open')}
 function renderBk(){
   const b0=getB(bkId);if(!b0)return;const b={id:bkId,...b0},st=b.status||'confermata';
-  const c=cIndex().get(ckey(b)),P=plan(b.date),a=P.as.get(bkId);
+  const c=cIndex().get(ckey(b)),P=planShow(b.date),a=P.as.get(bkId);
   $('#bName').textContent=c?cName(c):b.name;
   $('#bWhen').textContent=`${fmtLong(b.date)} · ${b.time} · ${b.people} ${+b.people===1?'persona':'persone'}`;
   $('#bTags').innerHTML=ctags(c)+(b.sconto?`<span class="tag sc">${esc(b.sconto)}</span>`:'');
@@ -1143,7 +1157,7 @@ function renderBk(){
 }
 async function updBk(d,a){if(!db||!bkId)return;const cur=getB(bkId);const x={...d,updatedAt:new Date().toISOString()};if(d.status)Object.assign(x,sig('stato'));try{await db.doc('bookings/'+bkId).update(a?withLog(cur,a,x):x);if(cur&&cur.date<winStart)loadOld(cur.date)}catch(e){toast(errMsg(e))}}
 $('#bSt').addEventListener('click',e=>{const x=e.target.closest('[data-st]');if(!x)return;const cur=getB(bkId),d={status:x.dataset.st};
-  if(VISIT.has(d.status)&&cur&&!manualIds(cur).length){const a=plan(cur.date).as.get(bkId);if(a)d.tables=a.ids}updBk(d,STL[d.status])});
+  if(AUTOTAV&&VISIT.has(d.status)&&cur&&!manualIds(cur).length){const a=plan(cur.date).as.get(bkId);if(a)d.tables=a.ids}updBk(d,STL[d.status])});
 document.querySelectorAll('[data-bt]').forEach(x=>x.addEventListener('click',()=>{bTab=x.dataset.bt;renderBk()}));
 $('#bkSheet').addEventListener('change',e=>{if(e.target.id==='bOcc')updBk({occasione:e.target.value},'Occasione: '+(e.target.value||'nessuna'));if(e.target.id==='bNote')updBk({notes:e.target.value.trim()},'Note modificate')});
 $('#bkSheet').addEventListener('click',e=>{if(e.target.id==='bOpenCli'){const b=getB(bkId);if(b){closeAll();openCli(ckey(b))}}});
@@ -1353,7 +1367,7 @@ function askCancel(id){const b=getB(id);if(!b)return;cxId=id;$('#cxM').textConte
 const FLOW=['confermata','arrivata','tavolo','conto','liberato'];
 async function setStatus(id,st){const cur=getB(id);if(!cur||!db||cur.status===st)return;
   const d={status:st,updatedAt:new Date().toISOString(),...sig('stato')};
-  if(VISIT.has(st)&&!manualIds(cur).length){const a=plan(cur.date).as.get(id);if(a)d.tables=a.ids}
+  if(AUTOTAV&&VISIT.has(st)&&!manualIds(cur).length){const a=plan(cur.date).as.get(id);if(a)d.tables=a.ids}
   try{await db.doc('bookings/'+id).update(withLog(cur,STL[st]||st,d));if(cur.date<winStart)loadOld(cur.date);toast(cur.name+': '+STL[st])}catch(e){toast(errMsg(e))}}
 let stId=null;
 function openSt(id){const b=getB(id);if(!b)return;stId=id;const st=b.status||'confermata';
@@ -1568,7 +1582,7 @@ function renderReq(){
     const noMsg=`Ciao ${r.name}, ci dispiace ma ${giorno} siamo al completo. Speriamo di vederti presto al Black-Out!`;
     return `<article class="bk" data-rid="${esc(r.id)}"><div class="pp"><b>${esc(r.people)}</b><small>pers.</small></div><div class="info"><h3>${esc(r.name)}${+r.people>autoFor(r.date)&&autoFor(r.date)>0?' <span class="ctag">Gruppo</span>':''}${scR?` <em class="scm">${scTxt(scR)}</em>`:''}${r.stato==='attesa'?` <span class="wait">alternativa inviata${r.gesBy?' da '+esc(r.gesBy):''}</span>`:''}</h3>
     <p class="meta">${esc(fmtLong(r.date))} · ${esc(r.time)} · ${esc(r.source||'Sito')} · ${esc(r.phone)}</p>
-    <p class="meta">${a?`Tavolo libero: <span class="tbl">${esc(a.ids.join('+'))}</span>${a.tight?' · stretti':''}`:`<span class="nt">Pieno a quest'ora</span>${alt.length?' · liberi: '+alt.join(', '):''}`}</p>
+    <p class="meta">${a?`${AUTOTAV?`Tavolo libero: <span class="tbl">${esc(a.ids.join('+'))}</span>${a.tight?' · stretti':''}`:'<span class="tbl">C\'è posto</span>'}`:`<span class="nt">Pieno a quest'ora</span>${alt.length?' · liberi: '+alt.join(', '):''}`}</p>
     ${r.notes?`<p class="note">${esc(r.notes)}</p>`:''}</div>
     <div class="acts"><button class="ok" data-r="ok0">Conferma</button><a class="ok" data-r="ok" href="${esc(waTo(r.phone,okMsg))}" target="_blank" rel="noopener">Conferma + WA</a><button data-r="edit">Modifica</button><a data-r="alt" href="${esc(waTo(r.phone,altMsg))}" target="_blank" rel="noopener">Proponi orario + WA</a><button data-r="no0">Rifiuta</button><a data-r="no" href="${esc(waTo(r.phone,noMsg))}" target="_blank" rel="noopener">Rifiuta + WA</a></div></article>`}).join('');
 }
