@@ -369,6 +369,8 @@ body{padding-bottom:96px}
 .rtb{overflow-x:auto;margin-top:6px;border:1px solid var(--line);border-radius:12px}.rtb table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}.rtb th,.rtb td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.06);text-align:right}.rtb th:first-child,.rtb td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}.rtb th{color:var(--mute);font-weight:700;font-size:12px}.rtb tr.tot td{font-weight:800;border-top:1px solid var(--line)}.rtb tr.meta td:first-child{color:#8fb4ff}
 .rup{color:#3ccf7a}.rdn{color:#ff6b5e}.rnote{font-size:12.5px;color:var(--mute);margin:6px 0 0}
 .rlink{display:flex;gap:6px;margin-top:6px}.rlink input{flex:1;min-width:0;min-height:38px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;padding:0 8px;font:inherit;font-size:13px}
+.wkc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.wkc button{min-width:46px;min-height:44px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:12px;padding:0 12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}.wkc button.on{background:var(--acc,#c6994a);color:#14110b;border-color:transparent}.wkc input{width:70px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;padding:0 10px;font:inherit;font-size:16px}
+.wki{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.15)}.wki span{flex:1}.wki button{min-width:40px;min-height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -417,6 +419,7 @@ body{padding-bottom:96px}
   </section>
   <div class="tabs" role="tablist"><button data-tab="list" class="on">Prenotazioni</button><button data-tab="sala">Sala e tavoli</button><button data-tab="cli">Clienti</button><button data-tab="spesa">Spesa</button></div>
   <section class="req" id="req" hidden></section>
+  <button class="btn" id="wkBtn" type="button" style="width:100%;min-height:46px;margin:0 0 10px">🚶 Cliente senza prenotazione</button>
   <details class="quick" id="quick">
     <summary><h2 style="display:inline">Inserimento veloce</h2></summary>
     <form class="qrow" id="qf" autocomplete="off">
@@ -527,6 +530,16 @@ body{padding-bottom:96px}
   <label class="ckl"><input type="checkbox" id="mcH"> Categoria nascosta ai clienti</label>
   <div class="row" style="margin-top:14px"><button type="button" class="btn" data-close>Annulla</button><button type="button" class="btn pri" id="mcSave">Salva</button></div>
   <div class="row" style="margin-top:8px"><button type="button" class="btn" id="mcUp">↑ Su</button><button type="button" class="btn" id="mcDown">↓ Giù</button><button type="button" class="btn del" id="mcDel">Elimina</button></div>
+</div></div>
+<div class="sheet" id="wkSheet" role="dialog" aria-modal="true" aria-labelledby="wkTitle"><div class="panel">
+  <h2 id="wkTitle">Cliente senza prenotazione</h2>
+  <p class="hint" style="margin-top:0">Per chi entra senza aver prenotato. Nel report conta come coperti presenti.</p>
+  <label class="lbl">Serata<input type="date" id="wkDate"></label>
+  <span class="lbl" style="display:block;margin-top:12px">Coperti</span><div class="wkc" id="wkPpl"></div>
+  <span class="lbl" style="display:block;margin-top:12px">Come ci ha conosciuto?</span><div class="wkc" id="wkSrc"></div>
+  <div id="wkAdBox" hidden><span class="lbl" style="display:block;margin-top:12px">Quale pubblicità ha visto?</span><div class="wkc" id="wkAd"></div></div>
+  <div class="row" style="margin-top:16px"><button type="button" class="btn" data-close>Chiudi</button><button type="button" class="btn pri" id="wkSave">Registra</button></div>
+  <h3 style="margin:18px 0 6px;font-size:16px" id="wkListT"></h3><div id="wkList"></div>
 </div></div>
 <div class="sheet" id="cliSheet" role="dialog" aria-modal="true" aria-labelledby="cTitle">
   <div class="panel">
@@ -943,7 +956,7 @@ function openForm(id,pre){
   $('#fDel').hidden=!id;$('#fDel').textContent='Elimina';
   chips();hint();fillCliList();cliInfo();$('#sheet').classList.add('open');setTimeout(()=>$('#fName').focus(),50);
 }
-const closeAll=()=>document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));
+const closeAll=()=>{try{if(wkUnsub){wkUnsub();wkUnsub=null}}catch(_){}document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'))};
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeAll));
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)closeAll()}));
 /* tasto Indietro del telefono: chiude la finestra aperta invece di uscire */
@@ -1446,6 +1459,35 @@ function dlXlsx(sheets,fname){const X=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&
     ['xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf fontId="0"/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>'],
     ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sh(s.r)])];
   const a=document.createElement('a');a.href=URL.createObjectURL(zipStore(files));a.download=fname;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+/* ---- CLIENTI SENZA PRENOTAZIONE (walk-in) ---- */
+const WK_SRC=['Instagram','Meta','Google','Passaparola','Altro'],WK_AD=[['metamenu','Promo 9,90'],['metabirra','Birra no stop'],['metaglutine','Senza glutine'],['','Non sa']];
+let wk={date:null,ppl:2,src:'',ad:null},wkUnsub=null;
+const wkSource=w=>w.source==='Meta'&&w.ad?w.ad.charAt(0).toUpperCase()+w.ad.slice(1):w.source||'Altro';
+function wkDraw(){
+  $('#wkPpl').innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<button type="button" data-wp="${n}" class="${wk.ppl===n?'on':''}">${n}</button>`).join('')+`<input id="wkPplX" inputmode="numeric" placeholder="altro" value="${wk.ppl>8?wk.ppl:''}">`;
+  $('#wkSrc').innerHTML=WK_SRC.map(x=>`<button type="button" data-ws="${x}" class="${wk.src===x?'on':''}">${x}</button>`).join('');
+  $('#wkAdBox').hidden=wk.src!=='Meta';
+  $('#wkAd').innerHTML=WK_AD.map(([k,l])=>`<button type="button" data-wa="${k}" class="${wk.ad===k?'on':''}">${l}</button>`).join('')}
+function wkListen(){if(wkUnsub){wkUnsub();wkUnsub=null}const d=wk.date;
+  $('#wkListT').textContent='Registrati per '+fmtLong(d);$('#wkList').innerHTML='<p class="hint">…</p>';
+  wkUnsub=db.collection('walkin').where('date','==',d).onSnapshot(s=>{const L=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>String(a.at||'').localeCompare(String(b.at||'')));
+    const tot=L.reduce((t,w)=>t+(+w.people||0),0);
+    $('#wkListT').textContent=`Registrati per ${fmtLong(d)}: ${L.length} tavoli · ${tot} coperti`;
+    $('#wkList').innerHTML=L.length?L.map(w=>`<div class="wki"><span><b>${+w.people||0}p</b> · ${esc(wkSource(w))}${w.by?` <small class="hint">(${esc(w.by)})</small>`:''}</span><button type="button" data-wdel="${esc(w.id)}" aria-label="Elimina">✕</button></div>`).join(''):'<p class="hint">Nessuno ancora.</p>'},()=>{$('#wkList').innerHTML='<p class="hint">Non riesco a leggere l\'elenco.</p>'})}
+function openWk(){wk={date:sel,ppl:2,src:'',ad:null};$('#wkDate').value=wk.date;wkDraw();wkListen();$('#wkSheet').classList.add('open')}
+$('#wkBtn').addEventListener('click',openWk);
+$('#wkDate').addEventListener('change',e=>{if(e.target.value){wk.date=e.target.value;wkListen()}});
+$('#wkSheet').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.wp){wk.ppl=+t.dataset.wp;wkDraw()}
+  else if(t.dataset.ws){wk.src=t.dataset.ws;if(wk.src!=='Meta')wk.ad=null;wkDraw()}
+  else if(t.dataset.wa!==undefined){wk.ad=t.dataset.wa;wkDraw()}
+  else if(t.dataset.wdel){let arm=t.dataset.arm;if(!arm){t.dataset.arm=1;t.textContent='Sicuro?';t.style.minWidth='72px';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='✕';t.style.minWidth=''}},3000);return}
+    try{await db.doc('walkin/'+t.dataset.wdel).delete();toast('Eliminato')}catch(err){toast(errMsg(err))}}
+  else if(t.id==='wkSave'){const x=+String($('#wkPplX').value||'').trim();if(x>0)wk.ppl=Math.min(60,Math.round(x));
+    if(!wk.src)return toast('Scegli come ci ha conosciuto');if(wk.src==='Meta'&&wk.ad===null)return toast('Scegli quale pubblicità ha visto (o "Non sa")');
+    t.disabled=true;try{await db.collection('walkin').add({date:wk.date,people:wk.ppl,source:wk.src,ad:wk.src==='Meta'?(wk.ad||''):'',by:who(),at:new Date().toISOString()});
+      toast(`Registrati ${wk.ppl} coperti · ${wkSource({source:wk.src,ad:wk.ad})}`);wk.ppl=2;wk.src='';wk.ad=null;wkDraw()}catch(err){toast(errMsg(err))}finally{t.disabled=false}}});
+$('#wkSheet').addEventListener('input',e=>{if(e.target.id==='wkPplX'){const v=Math.round(+e.target.value);if(v>0){wk.ppl=Math.min(60,v);document.querySelectorAll('#wkPpl [data-wp]').forEach(b=>b.classList.toggle('on',+b.dataset.wp===wk.ppl))}}});
 /* ---- REPORT PUBBLICITÀ (solo titolare) ---- */
 const AD_KEYS=[['metamenu','Meta · menù 9,90'],['metabirra','Meta · menù 25 birra'],['metaglutine','Meta · senza glutine'],['meta','Meta · altro']];
 const RWD=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
@@ -1458,27 +1500,30 @@ function repRange(q){const t=today;if(q==='week'){const m=monOf(t);return[m,addD
 const srcName=b=>{const s=String(b.source||'Altro').trim()||'Altro';return s.charAt(0).toUpperCase()+s.slice(1)};
 const adKey=src=>{const k=src.toLowerCase();return AD_KEYS.some(a=>a[0]===k)?k:null};
 async function repLoad(from,to){const pf=addD(monOf(to),-7),lo=from<pf?from:pf;
-  const [bs,ad,ct]=await Promise.all([
+  const [bs,ad,ct,wl]=await Promise.all([
     db.collection('bookings').where('date','>=',lo).where('date','<=',to).get(),
     db.collection('pubblicita').where('d','>=',lo).where('d','<=',to).get(),
-    db.collection('conti').where('date','>=',lo).where('date','<=',to).get().catch(()=>({docs:[]}))]);
+    db.collection('conti').where('date','>=',lo).where('date','<=',to).get().catch(()=>({docs:[]})),
+    db.collection('walkin').where('date','>=',lo).where('date','<=',to).get().catch(()=>({docs:[]}))]);
   const B=bs.docs.map(d=>({id:d.id,...d.data()})),A=new Map(ad.docs.map(d=>[d.id,d.data()])),C=new Map(ct.docs.map(d=>[d.id,+d.data().euro]));
-  return{B,A,C,lo,to}}
+  const W=wl.docs.map(d=>{const x=d.data();return{id:'w_'+d.id,date:x.date,people:+x.people||0,source:wkSource(x),walkin:true,status:'arrivata',time:'',name:'Senza prenotazione',by:x.by||''}});
+  return{B,A,C,W,lo,to}}
 function repStats(D,from,to,filt){
   const B=D.B.filter(b=>b.date>=from&&b.date<=to&&(!filt||filt(b))),days=[...D.A.entries()].filter(([d])=>d>=from&&d<=to);
   const spendOf=k=>days.reduce((s,[,x])=>s+(+x[k]||0),0),spend=AD_KEYS.reduce((s,[k])=>s+spendOf(k),0),inc=days.reduce((s,[,x])=>s+(+x.incasso||0),0);
   const act=B.filter(b=>b.status!=='cancellata');
   const pres=act.filter(b=>VISIT.has(b.status)),ns=act.filter(b=>b.status==='noshow');
+  const W=(D.W||[]).filter(w=>w.date>=from&&w.date<=to),presAll=pres.concat(W);
   const cov=a=>a.reduce((s,b)=>s+(+b.people||0),0);
   // incasso per coperto: conto del tavolo se c'è, altrimenti quota dell'incasso serata
-  const presByDay={};pres.forEach(b=>{presByDay[b.date]=(presByDay[b.date]||0)+(+b.people||0)});
-  const revOf=b=>{if(D.C.has(b.id))return D.C.get(b.id);const x=D.A.get(b.date);if(!x||!(+x.incasso)||!presByDay[b.date])return null;const conti=pres.filter(o=>o.date===b.date&&D.C.has(o.id));const rest=(+x.incasso)-conti.reduce((s,o)=>s+D.C.get(o.id),0),rc=presByDay[b.date]-cov(conti);return rc>0?Math.max(0,rest)*(+b.people||0)/rc:null};
-  return{B,act,pres,ns,cov,spend,spendOf,inc,revOf,days}}
-function rowFor(name,list,st,ad){const a=list.filter(b=>b.status!=='cancellata'),p=a.filter(b=>VISIT.has(b.status)),n=a.filter(b=>b.status==='noshow'),c=st.cov(a),pc_=st.cov(p);
-  let rv=0,rc=0;p.forEach(b=>{const r=st.revOf(b);if(r!=null){rv+=r;rc+=(+b.people||0)}});
+  const presByDay={};presAll.forEach(b=>{presByDay[b.date]=(presByDay[b.date]||0)+(+b.people||0)});
+  const revOf=b=>{if(D.C.has(b.id))return D.C.get(b.id);const x=D.A.get(b.date);if(!x||!(+x.incasso)||!presByDay[b.date])return null;const conti=presAll.filter(o=>o.date===b.date&&D.C.has(o.id));const rest=(+x.incasso)-conti.reduce((s,o)=>s+D.C.get(o.id),0),rc=presByDay[b.date]-cov(conti);return rc>0?Math.max(0,rest)*(+b.people||0)/rc:null};
+  return{B,act,pres,ns,W,presAll,cov,spend,spendOf,inc,revOf,days}}
+function rowFor(name,list,st,ad,wl){wl=wl||[];const a=list.filter(b=>b.status!=='cancellata'),p=a.filter(b=>VISIT.has(b.status)),n=a.filter(b=>b.status==='noshow'),c=st.cov(a),wk_=st.cov(wl),pc_=st.cov(p)+wk_;
+  let rv=0,rc=0;p.concat(wl).forEach(b=>{const r=st.revOf(b);if(r!=null){rv+=r;rc+=(+b.people||0)}});
   const sp=ad?(ad==='*'?st.spend:st.spendOf(ad)):null;
   const m=k=>a.filter(b=>b.menu===k).length;
-  return{name,pr:a.length,c,pp:p.length,pc:pc_,ns:n.length,nsr:(p.length+n.length)?n.length/(p.length+n.length):null,canc:list.length-a.length,m9:m('990'),m25:m('25'),mx:m('altro'),rpc:rc?rv/rc:null,sp,cpb:sp!=null&&a.length?sp/a.length:null,cpc:sp!=null&&c?sp/c:null,cpp:sp!=null&&pc_?sp/pc_:null}}
+  return{name,pr:a.length,c,wk:wk_,wkn:wl.length,pp:p.length,pc:pc_,ns:n.length,nsr:(p.length+n.length)?n.length/(p.length+n.length):null,canc:list.length-a.length,m9:m('990'),m25:m('25'),mx:m('altro'),rpc:rc?rv/rc:null,sp,cpb:sp!=null&&a.length?sp/a.length:null,cpc:sp!=null&&(c+wk_)?sp/(c+wk_):null,cpp:sp!=null&&pc_?sp/pc_:null}}
 function renderRep(){const V=$('#repV');if(!isOwner()){V.innerHTML='<p class="empty">Il report è visibile solo al titolare.</p>';return}
   if(repQ!=='custom'){[repFrom,repTo]=repRange(repQ)}if(!repDay)repDay=sel<=today?sel:today;
   V.innerHTML=`<h2>Report pubblicità</h2>
@@ -1492,30 +1537,30 @@ function renderRep(){const V=$('#repV');if(!isOwner()){V.innerHTML='<p class="em
   repFillDay();repRun()}
 async function repFillDay(){const d=$('#rDay').value;$('#rDayW').textContent=GG[parse(d).getDay()];try{const s=await db.doc('pubblicita/'+d).get();const x=s.exists?s.data():{};document.querySelectorAll('#repV [data-ad]').forEach(i=>{const v=x[i.dataset.ad];i.value=v!=null&&v!==''?String(v).replace('.',','):''})}catch(_){}}
 async function repRun(){const O=$('#rOut');if(!O)return;let D;try{D=await repLoad(repFrom,repTo)}catch(e){O.innerHTML=`<p class="empty">${esc(errMsg(e))}</p>`;return}repCache=D;
-  const st=repStats(D,repFrom,repTo),srcs=[...new Set(st.B.map(srcName))].sort((a,b)=>{const ma=a.toLowerCase().startsWith('meta'),mb=b.toLowerCase().startsWith('meta');return ma!==mb?(ma?-1:1):a.localeCompare(b)});
-  const rows=srcs.map(n=>rowFor(n,st.B.filter(b=>srcName(b)===n),st,adKey(n)));
-  const metaL=st.B.filter(b=>srcName(b).toLowerCase().startsWith('meta')),metaR=rowFor('Meta (tutti gli annunci)',metaL,st,'*'),tot=rowFor('Totale',st.B,st,null);
+  const st=repStats(D,repFrom,repTo),srcs=[...new Set(st.B.concat(st.W).map(srcName))].sort((a,b)=>{const ma=a.toLowerCase().startsWith('meta'),mb=b.toLowerCase().startsWith('meta');return ma!==mb?(ma?-1:1):a.localeCompare(b)});
+  const rows=srcs.map(n=>rowFor(n,st.B.filter(b=>srcName(b)===n),st,adKey(n),st.W.filter(w=>srcName(w)===n)));
+  const metaL=st.B.filter(b=>srcName(b).toLowerCase().startsWith('meta')),metaW=st.W.filter(w=>srcName(w).toLowerCase().startsWith('meta')),metaR=rowFor('Meta (tutti gli annunci)',metaL,st,'*',metaW),tot=rowFor('Totale',st.B,st,null,st.W);
   const presC=st.cov(st.pres);
-  let h=`<button type="button" class="btn pri" id="rXlsx" style="width:100%;margin-top:12px">⬇ Esporta report completo (Excel)</button><div class="rpk"><div><b>${tot.pr}</b><span>prenotazioni</span></div><div><b>${tot.c}</b><span>coperti prenotati</span></div><div><b>${tot.pc}</b><span>coperti presenti</span></div>
+  let h=`<button type="button" class="btn pri" id="rXlsx" style="width:100%;margin-top:12px">⬇ Esporta report completo (Excel)</button><div class="rpk"><div><b>${tot.pr}</b><span>prenotazioni</span></div><div><b>${tot.c}</b><span>coperti prenotati</span></div><div><b>${tot.wk}</b><span>coperti senza pren.</span></div><div><b>${tot.pc}</b><span>coperti presenti</span></div>
   <div><b>${pc(tot.nsr)}</b><span>no-show</span></div><div><b>${eu(st.inc)}</b><span>incasso</span></div><div><b>${eu(st.spend)}</b><span>spesa Meta</span></div>
-  <div><b>${st.inc?pc(st.spend/st.inc):'–'}</b><span>pubblicità su incasso</span></div><div><b>${eu(metaR.cpb)}</b><span>costo per pren. Meta</span></div><div><b>${eu(tot.rpc)}</b><span>incasso medio/coperto</span></div></div>`;
+  <div><b>${st.inc?pc(st.spend/st.inc):'–'}</b><span>pubblicità su incasso</span></div><div><b>${eu(metaR.cpb)}</b><span>costo per pren. Meta</span></div><div><b>${eu(metaR.cpp)}</b><span>costo per coperto Meta</span></div><div><b>${eu(tot.rpc)}</b><span>incasso medio/coperto</span></div></div>`;
   const und=st.act.filter(b=>!VISIT.has(b.status)&&b.status!=='noshow'&&b.date<today).length;
   if(und)h+=`<p class="rnote">⚠ ${und} prenotazioni passate non sono segnate né come arrivate né come no-show: segnale per avere il report giusto.</p>`;
   // per provenienza
-  const tr=r=>`<tr class="${r.name.toLowerCase().startsWith('meta')?'meta':''}${r.name==='Totale'?' tot':''}"><td>${esc(r.name)}</td><td>${r.pr}</td><td>${r.c}</td><td>${r.pc}</td><td>${pc(r.nsr)}</td><td>${r.m9}/${r.m25}/${r.mx}</td><td>${eu(r.rpc)}</td><td>${r.sp!=null?eu(r.sp):''}</td><td>${r.sp!=null?eu(r.cpb):''}</td><td>${r.sp!=null?eu(r.cpc):''}</td><td>${r.sp!=null?eu(r.cpp):''}</td></tr>`;
-  h+=`<h3>Per provenienza</h3><div class="rtb"><table><tr><th>Provenienza</th><th>Pren.</th><th>Coperti</th><th>Presenti</th><th>No-show</th><th>9,90/25/altro</th><th>Incasso/coperto</th><th>Spesa</th><th>€/pren.</th><th>€/coperto</th><th>€/presente</th></tr>${rows.map(tr).join('')}${metaL.length||st.spend?tr(metaR):''}${tr(tot)}</table></div>
-  <p class="rnote">Presenti = coperti arrivati. No-show = mancate presentazioni su (presenti + no-show). Incasso/coperto usa il conto del tavolo quando l'hai segnato, altrimenti divide l'incasso della serata tra i coperti presenti.</p>`;
+  const tr=r=>`<tr class="${r.name.toLowerCase().startsWith('meta')?'meta':''}${r.name==='Totale'?' tot':''}"><td>${esc(r.name)}</td><td>${r.pr}</td><td>${r.c}</td><td>${r.wk||''}</td><td>${r.pc}</td><td>${pc(r.nsr)}</td><td>${r.m9}/${r.m25}/${r.mx}</td><td>${eu(r.rpc)}</td><td>${r.sp!=null?eu(r.sp):''}</td><td>${r.sp!=null?eu(r.cpb):''}</td><td>${r.sp!=null?eu(r.cpc):''}</td><td>${r.sp!=null?eu(r.cpp):''}</td></tr>`;
+  h+=`<h3>Per provenienza</h3><div class="rtb"><table><tr><th>Provenienza</th><th>Pren.</th><th>Coperti pren.</th><th>Senza pren.</th><th>Presenti</th><th>No-show</th><th>9,90/25/altro</th><th>Incasso/coperto</th><th>Spesa</th><th>€/pren.</th><th>€/coperto</th><th>€/presente</th></tr>${rows.map(tr).join('')}${metaL.length||metaW.length||st.spend?tr(metaR):''}${tr(tot)}</table></div>
+  <p class="rnote">Presenti = coperti arrivati con prenotazione + coperti senza prenotazione. €/coperto = spesa / (coperti prenotati + senza prenotazione); €/presente = spesa / coperti presenti. No-show = mancate presentazioni su (presenti + no-show). Incasso/coperto usa il conto del tavolo quando l'hai segnato, altrimenti divide l'incasso della serata tra i coperti presenti.</p>`;
   // giorni della settimana
   const wds=[2,3,4,5,6,0];
   h+=`<h3>Per giorno della settimana</h3><div class="rtb"><table><tr><th></th>${wds.map(w=>`<th>${RWD[w]}</th>`).join('')}</tr>`;
   const wrow=(lbl,f)=>`<tr><td>${lbl}</td>${wds.map(w=>`<td${[4,5,6].includes(w)?' style="font-weight:700"':''}>${f(w)}</td>`).join('')}</tr>`;
-  const byW=w=>st.act.filter(b=>parse(b.date).getDay()===w),dW=w=>st.days.filter(([d])=>parse(d).getDay()===w);
-  h+=wrow('Prenotazioni',w=>byW(w).length)+wrow('Coperti',w=>st.cov(byW(w)))+wrow('Presenti',w=>st.cov(byW(w).filter(b=>VISIT.has(b.status))))
+  const byW=w=>st.act.filter(b=>parse(b.date).getDay()===w),wW=w=>st.W.filter(b=>parse(b.date).getDay()===w),dW=w=>st.days.filter(([d])=>parse(d).getDay()===w);
+  h+=wrow('Prenotazioni',w=>byW(w).length)+wrow('Coperti',w=>st.cov(byW(w)))+wrow('Senza pren.',w=>st.cov(wW(w))||'·')+wrow('Presenti',w=>st.cov(byW(w).filter(b=>VISIT.has(b.status)))+st.cov(wW(w)))
     +wrow('No-show',w=>{const a=byW(w),p=a.filter(b=>VISIT.has(b.status)).length,n=a.filter(b=>b.status==='noshow').length;return pc((p+n)?n/(p+n):null)})
     +wrow('Incasso',w=>{const v=dW(w).reduce((s,[,x])=>s+(+x.incasso||0),0);return v?eu(v):'–'})
     +wrow('Spesa Meta',w=>{const v=dW(w).reduce((s,[,x])=>s+AD_KEYS.reduce((t,[k])=>t+(+x[k]||0),0),0);return v?eu(v):'–'});
-  h+=`<tr><td colspan="7" style="text-align:left;color:var(--mute);font-size:12px">Coperti per provenienza</td></tr>`;
-  for(const n of srcs)h+=wrow(esc(n),w=>{const v=st.cov(byW(w).filter(b=>srcName(b)===n));return v||'·'});
+  h+=`<tr><td colspan="7" style="text-align:left;color:var(--mute);font-size:12px">Coperti per provenienza (prenotati + senza prenotazione)</td></tr>`;
+  for(const n of srcs)h+=wrow(esc(n),w=>{const v=st.cov(byW(w).filter(b=>srcName(b)===n))+st.cov(wW(w).filter(b=>srcName(b)===n));return v||'·'});
   h+=`</table></div>`;
   // settimana vs precedente
   const wk=monOf(repTo),pw=addD(wk,-7),A=repStats(D,wk,addD(wk,6)),P=repStats(D,pw,addD(pw,6));
@@ -1525,17 +1570,18 @@ async function repRun(){const O=$('#rOut');if(!O)return;let D;try{D=await repLoa
   h+=`<h3>Settimana ${fd(wk)}–${fd(addD(wk,6))} vs precedente</h3><div class="rtb"><table><tr><th></th><th>Questa</th><th>Precedente</th><th>Diff.</th></tr>
   <tr><td>Prenotazioni</td><td>${A.act.length}</td><td>${P.act.length}</td><td>${dl(A.act.length,P.act.length)}</td></tr>
   <tr><td>Coperti</td><td>${A.cov(A.act)}</td><td>${P.cov(P.act)}</td><td>${dl(A.cov(A.act),P.cov(P.act))}</td></tr>
-  <tr><td>Presenti</td><td>${A.cov(A.pres)}</td><td>${P.cov(P.pres)}</td><td>${dl(A.cov(A.pres),P.cov(P.pres))}</td></tr>
+  <tr><td>Senza prenotazione</td><td>${A.cov(A.W)}</td><td>${P.cov(P.W)}</td><td>${dl(A.cov(A.W),P.cov(P.W))}</td></tr>
+  <tr><td>Presenti</td><td>${A.cov(A.presAll)}</td><td>${P.cov(P.presAll)}</td><td>${dl(A.cov(A.presAll),P.cov(P.presAll))}</td></tr>
   <tr><td>No-show</td><td>${pc(nsr(A))}</td><td>${pc(nsr(P))}</td><td></td></tr>
   <tr><td>Incasso</td><td>${eu(A.inc)}</td><td>${eu(P.inc)}</td><td>${dl(A.inc,P.inc)}</td></tr>
   <tr><td>Spesa Meta</td><td>${eu(A.spend)}</td><td>${eu(P.spend)}</td><td>${dl(A.spend,P.spend,true)}</td></tr>
   <tr><td>% pubblicità</td><td>${A.inc?pc(A.spend/A.inc):'–'}</td><td>${P.inc?pc(P.spend/P.inc):'–'}</td><td></td></tr>`;
-  const ws=[...new Set([...A.act,...P.act].map(srcName))].sort();
-  for(const n of ws){const a=A.cov(A.act.filter(b=>srcName(b)===n)),b=P.cov(P.act.filter(x=>srcName(x)===n));h+=`<tr><td>Coperti ${esc(n)}</td><td>${a}</td><td>${b}</td><td>${dl(a,b)}</td></tr>`}
+  const ws=[...new Set([...A.act,...P.act,...A.W,...P.W].map(srcName))].sort();
+  for(const n of ws){const a=A.cov(A.act.concat(A.W).filter(b=>srcName(b)===n)),b=P.cov(P.act.concat(P.W).filter(x=>srcName(x)===n));h+=`<tr><td>Coperti ${esc(n)}</td><td>${a}</td><td>${b}</td><td>${dl(a,b)}</td></tr>`}
   h+=`</table></div>`;
   // elenco prenotazioni
-  const L=[...st.B].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  const esito=b=>b.status==='cancellata'?'Cancellata':b.status==='noshow'?'No-show':VISIT.has(b.status)?'Presente':b.date<today?'Da segnare':'In attesa';
+  const L=st.B.concat(st.W).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
+  const esito=b=>b.walkin?'Senza prenotazione':b.status==='cancellata'?'Cancellata':b.status==='noshow'?'No-show':VISIT.has(b.status)?'Presente':b.date<today?'Da segnare':'In attesa';
   const mn=b=>({990:'9,90',25:'25',altro:'Altro'})[b.menu]||'';
   const cd=b=>{const c=b.createdAt;const v=c&&c.toDate?c.toDate():c?new Date(c):null;return v&&!isNaN(v)?fd(iso(v))+'/'+String(v.getFullYear()).slice(2):''};
   h+=`<h3>Prenotazioni (${L.length}) <button type="button" class="btn mini" id="rCsv" style="float:right;min-height:34px;padding:0 10px;font-size:13px">Esporta CSV</button></h3><div class="rtb" style="max-height:420px;overflow:auto"><table><tr><th>Serata</th><th>Giorno</th><th>Prenotata il</th><th>Nome</th><th>Coperti</th><th>Provenienza</th><th>Esito</th><th>Menù</th></tr>
@@ -1549,31 +1595,31 @@ async function repRun(){const O=$('#rOut');if(!O)return;let D;try{D=await repLoa
   const fdl=s=>s.split('-').reverse().join('/');
   const xs=[];
   xs.push({n:'Riepilogo',r:[['Report pubblicità Black-Out'],['Periodo',fdl(repFrom)+' – '+fdl(repTo)],['Creato il',new Date().toLocaleString('it-IT')],[],
-    ['Prenotazioni',tot.pr],['Coperti prenotati',tot.c],['Coperti presenti',tot.pc],['No-show %',P2(tot.nsr)],['Cancellate',tot.canc],
+    ['Prenotazioni',tot.pr],['Coperti prenotati',tot.c],['Coperti senza prenotazione',tot.wk],['Coperti presenti (con e senza prenotazione)',tot.pc],['No-show %',P2(tot.nsr)],['Cancellate',tot.canc],
     ['Incasso €',N(st.inc)],['Spesa Meta €',N(st.spend)],['Pubblicità su incasso %',st.inc?P2(st.spend/st.inc):''],
     ['Costo per prenotazione Meta €',N(metaR.cpb)],['Costo per coperto Meta €',N(metaR.cpc)],['Incasso medio per coperto €',N(tot.rpc)],
     ['Menù 9,90 (prenotazioni)',tot.m9],['Menù 25 (prenotazioni)',tot.m25],['Altro (prenotazioni)',tot.mx]]});
-  const head=['Provenienza','Prenotazioni','Coperti','Prenotazioni presenti','Coperti presenti','No-show','No-show %','Cancellate','Menù 9,90','Menù 25','Altro','Incasso medio/coperto €','Spesa €','€ per prenotazione','€ per coperto','€ per coperto presente'];
-  const rr=r=>[r.name,r.pr,r.c,r.pp,r.pc,r.ns,P2(r.nsr),r.canc,r.m9,r.m25,r.mx,N(r.rpc),r.sp!=null?N(r.sp):'',r.sp!=null?N(r.cpb):'',r.sp!=null?N(r.cpc):'',r.sp!=null?N(r.cpp):''];
-  xs.push({n:'Provenienze',r:[head].concat(rows.map(rr),(metaL.length||st.spend)?[rr(metaR)]:[],[rr(tot)])});
+  const head=['Provenienza','Prenotazioni','Coperti prenotati','Coperti senza prenotazione','Prenotazioni presenti','Coperti presenti','No-show','No-show %','Cancellate','Menù 9,90','Menù 25','Altro','Incasso medio/coperto €','Spesa €','€ per prenotazione','€ per coperto','€ per coperto presente'];
+  const rr=r=>[r.name,r.pr,r.c,r.wk,r.pp,r.pc,r.ns,P2(r.nsr),r.canc,r.m9,r.m25,r.mx,N(r.rpc),r.sp!=null?N(r.sp):'',r.sp!=null?N(r.cpb):'',r.sp!=null?N(r.cpc):'',r.sp!=null?N(r.cpp):''];
+  xs.push({n:'Provenienze',r:[head].concat(rows.map(rr),(metaL.length||metaW.length||st.spend)?[rr(metaR)]:[],[rr(tot)])});
   const wRows=[['Giorno',...wds.map(w=>GG[w])]];
   const wf=(lbl,f)=>wRows.push([lbl,...wds.map(f)]);
-  wf('Prenotazioni',w=>byW(w).length);wf('Coperti',w=>st.cov(byW(w)));wf('Coperti presenti',w=>st.cov(byW(w).filter(b=>VISIT.has(b.status))));
+  wf('Prenotazioni',w=>byW(w).length);wf('Coperti',w=>st.cov(byW(w)));wf('Coperti senza prenotazione',w=>st.cov(wW(w)));wf('Coperti presenti',w=>st.cov(byW(w).filter(b=>VISIT.has(b.status)))+st.cov(wW(w)));
   wf('No-show %',w=>{const a=byW(w),p=a.filter(b=>VISIT.has(b.status)).length,n=a.filter(b=>b.status==='noshow').length;return P2((p+n)?n/(p+n):null)});
   wf('Incasso €',w=>N(dW(w).reduce((s,[,x])=>s+(+x.incasso||0),0)));wf('Spesa Meta €',w=>N(dW(w).reduce((s,[,x])=>s+AD_KEYS.reduce((t,[k])=>t+(+x[k]||0),0),0)));
-  wRows.push([]);wRows.push(['Coperti per provenienza']);for(const n of srcs)wf(n,w=>st.cov(byW(w).filter(b=>srcName(b)===n)));
+  wRows.push([]);wRows.push(['Coperti per provenienza']);for(const n of srcs)wf(n,w=>st.cov(byW(w).filter(b=>srcName(b)===n))+st.cov(wW(w).filter(b=>srcName(b)===n)));
   xs.push({n:'Giorni settimana',r:wRows});
   const cRows=[['Settimana '+fdl(wk)+' – '+fdl(addD(wk,6)),'Questa','Precedente','Differenza']];
   const cr=(l,a,b)=>cRows.push([l,a,b,(typeof a==='number'&&typeof b==='number')?N(a-b):'']);
-  cr('Prenotazioni',A.act.length,P.act.length);cr('Coperti',A.cov(A.act),P.cov(P.act));cr('Coperti presenti',A.cov(A.pres),P.cov(P.pres));
+  cr('Prenotazioni',A.act.length,P.act.length);cr('Coperti',A.cov(A.act),P.cov(P.act));cr('Coperti senza prenotazione',A.cov(A.W),P.cov(P.W));cr('Coperti presenti',A.cov(A.presAll),P.cov(P.presAll));
   cRows.push(['No-show %',P2(nsr(A)),P2(nsr(P)),'']);cr('Incasso €',N(A.inc),N(P.inc));cr('Spesa Meta €',N(A.spend),N(P.spend));
   cRows.push(['Pubblicità su incasso %',A.inc?P2(A.spend/A.inc):'',P.inc?P2(P.spend/P.inc):'','']);
-  for(const n of ws)cr('Coperti '+n,A.cov(A.act.filter(b=>srcName(b)===n)),P.cov(P.act.filter(x=>srcName(x)===n)));
+  for(const n of ws)cr('Coperti '+n,A.cov(A.act.concat(A.W).filter(b=>srcName(b)===n)),P.cov(P.act.concat(P.W).filter(x=>srcName(x)===n)));
   xs.push({n:'Settimana vs precedente',r:cRows});
   xs.push({n:'Prenotazioni',r:[['Prenotata il','Serata','Giorno','Ora','Nome','Coperti','Provenienza','Esito','Menù','Conto €']].concat(L.map(b=>[cd(b),fdl(b.date),GG[parse(b.date).getDay()],b.time||'',b.name||'',+b.people||0,srcName(b),esito(b),mn(b),D.C.has(b.id)?N(D.C.get(b.id)):'']))});
-  const dRows=[['Data','Giorno','Meta menù 9,90 €','Meta menù 25 birra €','Meta senza glutine €','Meta altro €','Totale Meta €','Incasso €','Pubblicità su incasso %','Prenotazioni','Coperti presenti','Pren. da Meta']];
-  for(let d=repFrom;d<=repTo;d=addD(d,1)){const x=D.A.get(d)||{},sp=AD_KEYS.reduce((t,[k])=>t+(+x[k]||0),0),a=st.act.filter(b=>b.date===d);if(!a.length&&!sp&&!(+x.incasso))continue;
-    dRows.push([fdl(d),GG[parse(d).getDay()],N(+x.metamenu||0),N(+x.metabirra||0),N(+x.metaglutine||0),N(+x.meta||0),N(sp),x.incasso!=null?N(+x.incasso):'',(+x.incasso)?P2(sp/(+x.incasso)):'',a.length,st.cov(a.filter(b=>VISIT.has(b.status))),a.filter(b=>srcName(b).toLowerCase().startsWith('meta')).length])}
+  const dRows=[['Data','Giorno','Meta menù 9,90 €','Meta menù 25 birra €','Meta senza glutine €','Meta altro €','Totale Meta €','Incasso €','Pubblicità su incasso %','Prenotazioni','Coperti presenti (con e senza pren.)','Coperti senza prenotazione','Pren. da Meta','Coperti senza pren. da Meta']];
+  for(let d=repFrom;d<=repTo;d=addD(d,1)){const x=D.A.get(d)||{},sp=AD_KEYS.reduce((t,[k])=>t+(+x[k]||0),0),a=st.act.filter(b=>b.date===d),wd=st.W.filter(w=>w.date===d);if(!a.length&&!wd.length&&!sp&&!(+x.incasso))continue;
+    dRows.push([fdl(d),GG[parse(d).getDay()],N(+x.metamenu||0),N(+x.metabirra||0),N(+x.metaglutine||0),N(+x.meta||0),N(sp),x.incasso!=null?N(+x.incasso):'',(+x.incasso)?P2(sp/(+x.incasso)):'',a.length,st.cov(a.filter(b=>VISIT.has(b.status)))+st.cov(wd),st.cov(wd),a.filter(b=>srcName(b).toLowerCase().startsWith('meta')).length,st.cov(wd.filter(w=>srcName(w).toLowerCase().startsWith('meta')))])}
   xs.push({n:'Spesa e incasso',r:dRows});
   repXlsx=()=>dlXlsx(xs,`report-blackout-${repFrom}_${repTo}.xlsx`);
   repCsv=()=>{const rws=[['Prenotata il','Serata','Giorno','Nome','Coperti','Provenienza','Esito','Menù','Conto €']].concat(L.map(b=>[cd(b),b.date,GG[parse(b.date).getDay()],b.name||'',+b.people||0,srcName(b),esito(b),mn(b),D.C.has(b.id)?String(D.C.get(b.id)).replace('.',','):'']));
