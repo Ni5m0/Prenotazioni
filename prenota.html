@@ -174,6 +174,7 @@ const MM=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agos
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const src=({google:'Google',whatsapp:'WhatsApp',wa:'WhatsApp',instagram:'Instagram',ig:'Instagram',facebook:'Facebook',fb:'Facebook',gpt:'ChatGPT',chatgpt:'ChatGPT',meta:'Meta',ads:'Meta',meta:'Meta',tiktok:'TikTok',tt:'TikTok'})[(new URLSearchParams(location.search).get('da')||'').toLowerCase()]||(d=>/^[a-z0-9_-]{2,18}$/i.test(d)?d[0].toUpperCase()+d.slice(1):'Sito')(new URLSearchParams(location.search).get('da')||'');
 const NTFY='blackout-fxkjxsf4dm1k'; // canale notifiche (app ntfy)
+function ntfyPing(p){try{const q=new URLSearchParams(p);const u='https://ntfy.sh/'+NTFY+'/publish?'+q;const i=new Image();i.referrerPolicy='no-referrer';i.src=u;(window._np=window._np||[]).push(i)}catch(_){}}
 const WA_NUM='393275406999'; // numero WhatsApp del locale, es. '393331234567' (vuoto = nascosto)
 let TIMES=['19:00','19:30','20:00','20:30','21:00','21:30','22:00','22:30'],cal={chiusoSett:[1],giorni:{},autoMax:6,soloRichSett:[6],autoSett:null,maxOra:{},sconti:[]},occ={},occC={},moving=null;
 const now=new Date(),today=iso(now),maxD=new Date(now);maxD.setDate(maxD.getDate()+60);const max=iso(maxD);
@@ -263,7 +264,7 @@ $('#f').addEventListener('submit',async e=>{
     const sNotes=moving?('DA:'+moving.date+(moving.time?' '+moving.time:'')+' '+notes).trim().slice(0,250):notes;
     await F.addDoc(F.collection(fs,'richieste'),{name,phone,people,date,time,notes:sNotes,source:moving?'Spostamento':mode==='wa'?'WhatsApp':src,stato:'nuova',auto,createdAt:F.serverTimestamp()});
     const sc=scontoFor(date,time),d=pd(date),txt=`${moving?'SPOSTA da '+fmtD(moving.date)+(moving.time?' '+moving.time:'')+' → ':''}${name} · ${people} pers. · ${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]} alle ${time}${notes?' · '+notes:''} (${src})`;
-    try{const _u='https://ntfy.sh/'+NTFY+'?'+new URLSearchParams({title:moving?(auto?'Spostamento automatico':'Spostamento da confermare'):auto?'Prenotazione online confermata':'Nuova richiesta da confermare',tags:'bell',priority:'high',click:new URL('./gestionaleinterno',location.href).href}),_b=txt;if(!(navigator.sendBeacon&&navigator.sendBeacon(_u,new Blob([_b],{type:'text/plain'}))))fetch(_u,{method:'POST',body:_b,mode:'no-cors',keepalive:true}).catch(()=>{})}catch(_){}
+    ntfyPing({...{title:moving?(auto?'Spostamento automatico':'Spostamento da confermare'):auto?'Prenotazione online confermata':'Nuova richiesta da confermare',tags:'bell',priority:'high',click:new URL('./gestionaleinterno',location.href).href},message:txt});
     $('#dTitle').textContent=moving?(auto?'Spostamento inviato!':'Richiesta di spostamento inviata!'):mode==='wa'?'Quasi fatto!':auto?'Prenotazione confermata!':'Richiesta inviata!';
     $('#dText').textContent=moving?(auto?'C\'è posto: la tua prenotazione viene spostata in automatico. Se qualcosa non torna ti scriviamo su WhatsApp.':'Ti confermiamo lo spostamento su WhatsApp il prima possibile. Fino ad allora resta valida la prenotazione di prima.'):mode==='wa'?'Manca solo un passaggio.':auto?'Ti aspettiamo! Per spostarla o annullarla torna su questa pagina.':'Grazie! Ti confermiamo il tavolo su WhatsApp il prima possibile.';
     if(WA_NUM){const msg=`Ciao Black-Out! Vorrei prenotare un tavolo${sc?' (sconto online -'+sc+'%'+(scontoNota(date,time)?', '+scontoNota(date,time).replace(/\.$/,''):'')+')':''}:\nNome: ${name}\nGiorno: ${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]}\nOrario: ${time}\nPersone: ${people}${notes?'\nNote: '+notes:''}`;
@@ -288,7 +289,7 @@ $('#mvF').addEventListener('submit',async e=>{e.preventDefault();const er=$('#mv
   if(act==='sposta'){moving={date:od,time:ot};$('#name').value=name;$('#phone').value=phone;date='';time='';people=0;morePpl=false;mvClose();go(0);return}
   const b=$('#mvGo');b.disabled=true;b.textContent='INVIO…';
   try{await db();await F.addDoc(F.collection(fs,'richieste'),{name,phone,people:1,date:od,time:ot||'00:00',notes:'',source:'Disdetta',stato:'nuova',auto:true,createdAt:F.serverTimestamp()});
-    try{const _u='https://ntfy.sh/'+NTFY+'?'+new URLSearchParams({title:'Disdetta online',tags:'x',priority:'high',click:new URL('./gestionaleinterno',location.href).href}),_b=`${name} · ${fmtD(od)}${ot?' '+ot:''} · ${phone}`;if(!(navigator.sendBeacon&&navigator.sendBeacon(_u,new Blob([_b],{type:'text/plain'}))))fetch(_u,{method:'POST',body:_b,mode:'no-cors',keepalive:true}).catch(()=>{})}catch(_){}
+    ntfyPing({...{title:'Disdetta online',tags:'x',priority:'high',click:new URL('./gestionaleinterno',location.href).href},message:`${name} · ${fmtD(od)}${ot?' '+ot:''} · ${phone}`});
     $('#dTitle').textContent='Disdetta inviata';$('#dText').textContent='Grazie per averci avvisato: liberiamo il tavolo. Se non troviamo la prenotazione ti scriviamo su WhatsApp.';
     $('#sum').innerHTML=`<b>${esc(name)}</b><br>${fmtD(od)}${ot?' · '+ot:''}`;$('#wa').hidden=true;$('#waTip').hidden=true;
     $('#mv').hidden=true;$('#done').hidden=false;$('#back').disabled=true;$('#mvF').reset();scrollTo({top:0})
