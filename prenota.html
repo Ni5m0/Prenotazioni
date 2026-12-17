@@ -174,7 +174,11 @@ const MM=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agos
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const src=({google:'Google',whatsapp:'WhatsApp',wa:'WhatsApp',instagram:'Instagram',ig:'Instagram',facebook:'Facebook',fb:'Facebook',gpt:'ChatGPT',chatgpt:'ChatGPT',meta:'Meta',ads:'Meta',meta:'Meta',tiktok:'TikTok',tt:'TikTok'})[(new URLSearchParams(location.search).get('da')||'').toLowerCase()]||(d=>/^[a-z0-9_-]{2,18}$/i.test(d)?d[0].toUpperCase()+d.slice(1):'Sito')(new URLSearchParams(location.search).get('da')||'');
 const NTFY='blackout-fxkjxsf4dm1k'; // canale notifiche (app ntfy)
-function ntfyPing(p){try{const q=new URLSearchParams(p);const u='https://ntfy.sh/'+NTFY+'/publish?'+q;const i=new Image();i.referrerPolicy='no-referrer';i.src=u;(window._np=window._np||[]).push(i)}catch(_){}}
+let TG;// Telegram (impostato dal titolare nel gestionale)
+async function tgCfg(){if(TG!==undefined)return TG;try{await db();const s=await F.getDoc(F.doc(fs,'pubblico/calendario'));TG=s.exists()&&s.data().tg&&s.data().tg.t&&s.data().tg.c?s.data().tg:null}catch(_){TG=null}return TG}
+async function ntfyPing(p){const title=p.title||'',msg=p.message||'';
+  try{fetch('https://ntfy.sh/'+NTFY+'?'+new URLSearchParams({title,tags:p.tags||'',priority:p.priority||'default',click:p.click||''}),{method:'POST',body:msg,mode:'no-cors',keepalive:true}).catch(()=>{})}catch(_){}
+  const tg=await tgCfg();if(tg){try{fetch('https://api.telegram.org/bot'+tg.t+'/sendMessage?'+new URLSearchParams({chat_id:tg.c,text:(title?'🔔 '+title+'\n':'')+msg,disable_web_page_preview:'true'}),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(_){}}}
 const WA_NUM='393275406999'; // numero WhatsApp del locale, es. '393331234567' (vuoto = nascosto)
 let TIMES=['19:00','19:30','20:00','20:30','21:00','21:30','22:00','22:30'],cal={chiusoSett:[1],giorni:{},autoMax:6,soloRichSett:[6],autoSett:null,maxOra:{},sconti:[]},occ={},occC={},moving=null;
 const now=new Date(),today=iso(now),maxD=new Date(now);maxD.setDate(maxD.getDate()+60);const max=iso(maxD);
@@ -244,7 +248,7 @@ go(0);
 
 let fs,F;
 async function db(){if(fs)return fs;const {initializeApp}=await import(V+'firebase-app.js');F=await import(V+'firebase-firestore.js');fs=F.getFirestore(initializeApp(firebaseConfig));return fs}
-db().then(async()=>{const s=await F.getDoc(F.doc(fs,'pubblico/calendario'));if(s.exists()){const d=s.data();if(Array.isArray(d.chiusoSett))cal.chiusoSett=d.chiusoSett.map(Number);if(d.giorni&&typeof d.giorni==='object')cal.giorni=d.giorni;if(Array.isArray(d.orari)&&d.orari.length)TIMES=d.orari.map(String);if(Number.isFinite(+d.autoMax))cal.autoMax=+d.autoMax;if(Array.isArray(d.soloRichSett))cal.soloRichSett=d.soloRichSett.map(Number);if(d.autoSett&&typeof d.autoSett==='object')cal.autoSett=d.autoSett;if(d.maxOra&&typeof d.maxOra==='object')cal.maxOra=d.maxOra;if(Array.isArray(d.sconti))cal.sconti=d.sconti}
+db().then(async()=>{const s=await F.getDoc(F.doc(fs,'pubblico/calendario'));if(s.exists()){const d=s.data();TG=d.tg&&d.tg.t&&d.tg.c?d.tg:null;if(Array.isArray(d.chiusoSett))cal.chiusoSett=d.chiusoSett.map(Number);if(d.giorni&&typeof d.giorni==='object')cal.giorni=d.giorni;if(Array.isArray(d.orari)&&d.orari.length)TIMES=d.orari.map(String);if(Number.isFinite(+d.autoMax))cal.autoMax=+d.autoMax;if(Array.isArray(d.soloRichSett))cal.soloRichSett=d.soloRichSett.map(Number);if(d.autoSett&&typeof d.autoSett==='object')cal.autoSett=d.autoSett;if(d.maxOra&&typeof d.maxOra==='object')cal.maxOra=d.maxOra;if(Array.isArray(d.sconti))cal.sconti=d.sconti}
   try{const o=await F.getDoc(F.doc(fs,'pubblico/occupazione'));if(o.exists()&&o.data().d)occ=o.data().d;if(o.exists()&&o.data().c)occC=o.data().c}catch(_){}
   if(step===0)renderCal();if(step===1)renderTimes();if(step===2)renderPpl();if(step===3)renderMode();mvTimes()}).catch(()=>{});
 
@@ -268,7 +272,7 @@ $('#f').addEventListener('submit',async e=>{
     $('#dTitle').textContent=moving?(auto?'Spostamento inviato!':'Richiesta di spostamento inviata!'):mode==='wa'?'Quasi fatto!':auto?'Prenotazione confermata!':'Richiesta inviata!';
     $('#dText').textContent=moving?(auto?'C\'è posto: la tua prenotazione viene spostata in automatico. Se qualcosa non torna ti scriviamo su WhatsApp.':'Ti confermiamo lo spostamento su WhatsApp il prima possibile. Fino ad allora resta valida la prenotazione di prima.'):mode==='wa'?'Manca solo un passaggio.':auto?'Ti aspettiamo! Per spostarla o annullarla torna su questa pagina.':'Grazie! Ti confermiamo il tavolo su WhatsApp il prima possibile.';
     if(WA_NUM){const msg=`Ciao Black-Out! Vorrei prenotare un tavolo${sc?' (sconto online -'+sc+'%'+(scontoNota(date,time)?', '+scontoNota(date,time).replace(/\.$/,''):'')+')':''}:\nNome: ${name}\nGiorno: ${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]}\nOrario: ${time}\nPersone: ${people}${notes?'\nNote: '+notes:''}`;
-      const u='https://wa.me/'+WA_NUM+'?text='+encodeURIComponent(msg);$('#wa').href=u;$('#wa').hidden=mode!=='wa';$('#waTip').hidden=mode!=='wa';if(mode==='wa')setTimeout(()=>{location.href=u},400)}
+      const u='https://wa.me/'+WA_NUM+'?text='+encodeURIComponent(msg);$('#wa').href=u;$('#wa').hidden=mode!=='wa';$('#waTip').hidden=mode!=='wa';if(mode==='wa')setTimeout(()=>{location.href=u},900)}
     $('#sum').innerHTML=`<b>${esc(name)}</b><br>${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]} · ${time} · ${people} ${people===1?'persona':'persone'}${sc?'<br><span class="scb">-'+sc+'%</span> sconto online'+(scontoNota(date,time)?'<br><small style="color:#a79e8b">'+esc(scontoNota(date,time))+'</small>':''):''}${notes?'<br><span style="color:#a79e8b">'+esc(notes)+'</span>':''}`;
     moving=null;
     $('#flow').hidden=true;$('#back').disabled=true;$('#done').hidden=false;scrollTo({top:0});

@@ -371,6 +371,7 @@ body{padding-bottom:96px}
 .rlink{display:flex;gap:6px;margin-top:6px}.rlink input{flex:1;min-width:0;min-height:38px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;padding:0 8px;font:inherit;font-size:13px}
 .wkc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.wkc button{min-width:46px;min-height:44px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:12px;padding:0 12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}.wkc button.on{background:var(--acc,#c6994a);color:#14110b;border-color:transparent}.wkc input{width:70px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;padding:0 10px;font:inherit;font-size:16px}
 .wki{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.15)}.wki span{flex:1}.wki button{min-width:40px;min-height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+.lf{display:flex;gap:6px;margin:8px 0 2px}.lf:empty{display:none}.lf button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:7px 13px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}.lf button.on{background:var(--acc,#c6994a);color:#14110b;border-color:transparent}
 </style>
 </head>
 <body>
@@ -431,6 +432,7 @@ body{padding-bottom:96px}
     <div id="qOut"></div>
   </details>
   <input class="search" id="q" type="search" placeholder="Cerca per nome, telefono o nota…" autocomplete="off">
+  <div class="lf" id="lfil"></div>
   <main id="list"></main>
   <section id="sala" hidden></section>
   <section id="spesa" hidden>
@@ -823,7 +825,7 @@ function render(){
   $('#sA').textContent=list.filter(b=>VISIT.has(b.status)).reduce((s,b)=>s+(+b.people||0),0);
   $('#sF').textContent=Math.max(0,cfg.capacity-cv);
   document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));
-  $('#q').hidden=$('#list').hidden=$('#quick').hidden=tab!=='list';$('#req').hidden=tab!=='list'||!reqs.length;$('#sala').hidden=tab!=='sala';$('#cli').hidden=tab!=='cli';if(tab==='cli')renderCli();$('#spesa').hidden=tab!=='spesa';if(tab==='spesa')renderSpesa();$('#menuV').hidden=tab!=='menu';if(tab==='menu')renderMenuV();$('#repV').hidden=tab!=='rep';if(tab==='rep')renderRep();$('#repBtn').hidden=!isOwner();const off=tab==='spesa'||tab==='cli'||tab==='menu'||tab==='rep';document.querySelector('section.day').hidden=tab==='menu'||tab==='rep';document.querySelector('.sum').hidden=off;$('#svc').hidden=off;$('#banner').hidden=off;$('#addBtn').hidden=tab==='spesa'||tab==='menu'||tab==='rep';
+  $('#q').hidden=$('#list').hidden=$('#quick').hidden=$('#lfil').hidden=tab!=='list';$('#req').hidden=tab!=='list'||!reqs.length;$('#sala').hidden=tab!=='sala';$('#cli').hidden=tab!=='cli';if(tab==='cli')renderCli();$('#spesa').hidden=tab!=='spesa';if(tab==='spesa')renderSpesa();$('#menuV').hidden=tab!=='menu';if(tab==='menu')renderMenuV();$('#repV').hidden=tab!=='rep';if(tab==='rep')renderRep();$('#repBtn').hidden=!isOwner();const off=tab==='spesa'||tab==='cli'||tab==='menu'||tab==='rep';document.querySelector('section.day').hidden=tab==='menu'||tab==='rep';document.querySelector('.sum').hidden=off;$('#svc').hidden=off;$('#banner').hidden=off;$('#addBtn').hidden=tab==='spesa'||tab==='menu'||tab==='rep';
   const L=$('#list');
   if(!ready){L.innerHTML='<p class="empty">Caricamento prenotazioni…</p>';return}
   if(q){
@@ -842,8 +844,12 @@ function render(){
   if(bkId&&$('#bkSheet').classList.contains('open'))renderBk();
   if($('#sumSheet').classList.contains('open'))renderSum();
   const P=planShow(sel);renderSala(P,list);if(reqs.length)renderReq();
+  {const nc=list.filter(b=>b.status==='cancellata').length,na=list.length-nc;
+   $('#lfil').innerHTML=nc?`<button type="button" data-lf="0" class="${showCanc?'':'on'}">Attive (${na})</button><button type="button" data-lf="1" class="${showCanc?'on':''}">Anche cancellate (${nc})</button>`:'';}
+  const vis=showCanc?list:list.filter(b=>b.status!=='cancellata');
+  if(list.length&&!vis.length){L.innerHTML='<p class="empty">Nessuna prenotazione attiva: tocca «Anche cancellate» per vedere quelle annullate.</p>';return}
   if(!list.length){L.innerHTML='<p class="empty">Nessuna prenotazione per questo giorno.<br>Tocca “+ Nuova prenotazione” per aggiungerne una.</p>';return}
-  const groups=new Map();for(const b of list){if(!groups.has(b.time))groups.set(b.time,[]);groups.get(b.time).push(b)}
+  const groups=new Map();for(const b of vis){if(!groups.has(b.time))groups.set(b.time,[]);groups.get(b.time).push(b)}
   L.innerHTML=[...groups].map(([t,g])=>`<section class="tgr${colT.has(t)?' col':''}" data-tg="${esc(t)}"><div class="tgh" data-tgh="${esc(t)}"><span class="tpl">${esc(t||'—')}</span><span class="tgi">${IC_TBL.replace('16','18').replace('16','18')} ${g.filter(active).length}</span><span class="tgi">${IC_PER} ${covers(g)}p</span><span class="chev">⌃</span></div>${g.map(b=>card(b,false,P)).join('')}</section>`).join('');
 }
 /* ---- servizio: chiusure e online ---- */
@@ -858,13 +864,13 @@ const scTxt=p=>p?'-'+p+'%':'';
 function scontoNota(d,t){if(!d||!t)return '';const dw=parse(d).getDay();let b=null;for(const x of cal.sconti||[])if((x.g||[]).includes(dw)&&(x.o||[]).includes(t)&&(!b||+x.p>+b.p))b=x;return b&&b.n?String(b.n):''}
 const scNotes=(r)=>{const p=scontoFor(r.date,r.time),n=scontoNota(r.date,r.time);return [r.notes||'',p&&n?`Sconto -${p}%: ${n}`:''].filter(Boolean).join(' · ')};
 const rKind=r=>r.source==='Spostamento'?'sposta':r.source==='Disdetta'?'disdici':'nuova';
-let reqs=[];
+let reqs=[];let showCanc=false;
 const last9=ph=>String(ph||'').replace(/\D/g,'').slice(-9);
 function bookedAt(d,t,excl){let n=0;for(const[id,b]of all)if(id!==excl&&b.date===d&&b.time===t&&active(b))n+=+b.people||0;for(const r of reqs)if(r.date===d&&r.time===t&&rKind(r)!=='disdici')n+=+r.people||0;return n}
 async function saveCal(next){
   if(!db)return toast('Sincronizzazione non disponibile');
   const giorni={};for(const[k,v]of Object.entries(next.giorni||{}))if(k>=today&&v&&(v.chiuso!==undefined||v.solo!==undefined||v.offline||(v.slotOff&&v.slotOff.length)||(v.max&&Object.keys(v.max).length)))giorni[k]=v;
-  try{await db.doc('pubblico/calendario').set({chiusoSett:next.chiusoSett,orari:next.orari,giorni,autoMax:next.autoMax??6,soloRichSett:next.soloRichSett??[],autoSett:next.autoSett||null,maxOra:next.maxOra||{},sconti:next.sconti||[],googleReview:next.googleReview||''})}catch(e){toast(errMsg(e))}
+  try{await db.doc('pubblico/calendario').set({chiusoSett:next.chiusoSett,orari:next.orari,giorni,autoMax:next.autoMax??6,soloRichSett:next.soloRichSett??[],autoSett:next.autoSett||null,maxOra:next.maxOra||{},sconti:next.sconti||[],googleReview:next.googleReview||'',tg:next.tg||null})}catch(e){toast(errMsg(e))}
 }
 function setDay(d,patch){const g={...(cal.giorni[d]||{}),...patch};for(const k in g)if(g[k]===null)delete g[k];return saveCal({...cal,giorni:{...cal.giorni,[d]:g}})}
 function svcExtra(st){const g=cal.giorni[sel]||{},sc=cal.orari.filter(t=>scontoFor(sel,t));
@@ -1476,6 +1482,7 @@ function wkListen(){if(wkUnsub){wkUnsub();wkUnsub=null}const d=wk.date;
     $('#wkList').innerHTML=L.length?L.map(w=>`<div class="wki"><span><b>${+w.people||0}p</b> · ${esc(wkSource(w))}${w.by?` <small class="hint">(${esc(w.by)})</small>`:''}</span><button type="button" data-wdel="${esc(w.id)}" aria-label="Elimina">✕</button></div>`).join(''):'<p class="hint">Nessuno ancora.</p>'},()=>{$('#wkList').innerHTML='<p class="hint">Non riesco a leggere l\'elenco.</p>'})}
 function openWk(){wk={date:sel,ppl:2,src:'',ad:null};$('#wkDate').value=wk.date;wkDraw();wkListen();$('#wkSheet').classList.add('open')}
 $('#wkBtn').addEventListener('click',openWk);
+$('#lfil').addEventListener('click',e=>{const b=e.target.closest('[data-lf]');if(!b)return;showCanc=b.dataset.lf==='1';render()});
 $('#wkDate').addEventListener('change',e=>{if(e.target.value){wk.date=e.target.value;wkListen()}});
 $('#wkSheet').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.wp){wk.ppl=+t.dataset.wp;wkDraw()}
@@ -1746,8 +1753,19 @@ function renderMQ(){const u=siteUrl('menu.html'),u2=siteUrl('menu');$('#mQ').inn
   <h3 style="margin-top:18px">Mettilo su TripAdvisor</h3><ol class="hint" style="padding-left:18px"><li>Entra in TripAdvisor for Business con il tuo account.</li><li>Gestisci profilo → <b>Menu</b> → aggiungi URL del menu.</li><li>Incolla lo stesso link e salva.</li></ol>
   <h3 style="margin-top:18px">Link recensione Google</h3><p class="hint">Dal tuo Profilo dell'attività Google tocca «Chiedi recensioni» e copia il link (tipo g.page/r/…/review): incollalo qui e il tasto Google della pagina recensioni aprirà direttamente la finestra per scrivere.</p>
   <div class="lnk"><input id="gRev" value="${esc(cal.googleReview||'')}" placeholder="https://g.page/r/…/review" ${isOwner()?'':'disabled'}><button type="button" class="btn mini" id="gRevS" ${isOwner()?'':'hidden'}>Salva</button></div>
+  ${isOwner()?`<h3 style="margin-top:18px">Avvisi su Telegram</h3><p class="hint">Ricevi su Telegram ogni prenotazione, spostamento, disdetta e recensione (in aggiunta a ntfy). 1) Su Telegram cerca <b>@BotFather</b>, scrivi /newbot, scegli un nome e copia il codice che ti dà. 2) Incollalo qui sotto. 3) Apri il tuo bot su Telegram e scrivigli "ciao". 4) Tocca "Collega".</p>
+  <div class="lnk"><input id="tgT" placeholder="codice del bot (123456:ABC…)" value="${esc(cal.tg&&cal.tg.t||'')}" autocomplete="off"></div>
+  <div class="lnk"><input id="tgC" placeholder="chat (si compila con Collega)" value="${esc(cal.tg&&cal.tg.c||'')}" autocomplete="off"><button type="button" class="btn mini" id="tgFind">Collega</button></div>
+  <div class="row" style="margin-top:8px"><button type="button" class="btn mini" id="tgSave">Salva</button><button type="button" class="btn mini" id="tgTest">Invia prova</button>${cal.tg?'<button type="button" class="btn mini del" id="tgOff">Disattiva</button>':''}</div>`:''}
   <h3 style="margin-top:18px">Link pagina recensioni</h3><div class="lnk"><input readonly value="${esc(siteUrl('recensione.html'))}" id="lkR"><button type="button" class="btn mini" data-copy="lkR">Copia</button></div>`}
 $('#mQ').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.copy){const i=$('#'+b.dataset.copy);try{await navigator.clipboard.writeText(i.value);toast('Link copiato')}catch(_){i.select()}}
+  if(b.id==='tgFind'){const t=$('#tgT').value.trim();if(!/^\d+:[\w-]{20,}$/.test(t))return toast('Incolla prima il codice del bot');
+    try{const r=await (await fetch('https://api.telegram.org/bot'+t+'/getUpdates')).json();if(!r.ok)return toast('Codice del bot non valido');const u=(r.result||[]).map(x=>x.message||x.my_chat_member||x.channel_post).filter(Boolean).pop();
+      if(!u||!u.chat)return toast('Scrivi "ciao" al tuo bot su Telegram, poi riprova');$('#tgC').value=u.chat.id;toast('Collegato a '+(u.chat.first_name||u.chat.title||'chat')+': ora tocca Salva')}catch(_){toast('Non riesco a contattare Telegram')}}
+  if(b.id==='tgSave'){const t=$('#tgT').value.trim(),c=$('#tgC').value.trim();if(!t||!c)return toast('Servono codice e chat (tocca Collega)');await saveCal({...cal,tg:{t,c}});toast('Avvisi Telegram attivi')}
+  if(b.id==='tgOff'){await saveCal({...cal,tg:null});toast('Avvisi Telegram disattivati');renderMQ()}
+  if(b.id==='tgTest'){const t=$('#tgT').value.trim(),c=$('#tgC').value.trim();if(!t||!c)return toast('Servono codice e chat');
+    try{const r=await (await fetch('https://api.telegram.org/bot'+t+'/sendMessage?'+new URLSearchParams({chat_id:c,text:'🔔 Prova avvisi Black-Out: funziona!'}))).json();toast(r.ok?'Inviata: controlla Telegram':'Errore: '+(r.description||'controlla i dati'))}catch(_){toast('Non riesco a contattare Telegram')}}
   if(b.id==='gRevS'){const v=$('#gRev').value.trim();if(v&&!/^https:\/\//.test(v))return toast('Il link deve iniziare con https://');await saveCal({...cal,googleReview:v});toast('Link recensioni salvato')}});
 function revLink(b,id){const k=ckey(b);return waTo(b.phone,`Ciao ${b.name}, grazie per essere stato al Black-Out! Ci dici com'è andata? Bastano 10 secondi 👉 ${siteUrl('recensione.html')}?b=${encodeURIComponent(id)}&c=${encodeURIComponent(k)}&n=${encodeURIComponent(b.name||'')}`)}
 async function gustiOf(k){try{const s=await db.doc('gusti/'+k).get();return s.exists?(s.data().fav||[]):[]}catch(_){return[]}}
@@ -1945,7 +1963,7 @@ setTimeout(function t(){if(window.__who){$('#whoT').textContent=window.__who.cha
     if(!s.metadata.fromCache){clearTimeout(timer);setSync('ok','Sincronizzato');banner('');publishOcc()}
     render();
   },err=>{clearTimeout(timer);ready=true;setSync('err','Errore');banner('Collegamento interrotto ('+err.code+'). Ricarica la pagina.');render()});
-  db.doc('pubblico/calendario').onSnapshot(s=>{if(s.exists){const d=s.data();cal={chiusoSett:Array.isArray(d.chiusoSett)?d.chiusoSett.map(Number):[1],orari:Array.isArray(d.orari)&&d.orari.length?d.orari.map(String):DEF_ORARI,giorni:d.giorni&&typeof d.giorni==='object'?d.giorni:{},autoMax:Number.isFinite(+d.autoMax)?+d.autoMax:6,soloRichSett:Array.isArray(d.soloRichSett)?d.soloRichSett.map(Number):[6],autoSett:d.autoSett&&typeof d.autoSett==='object'?d.autoSett:null,maxOra:d.maxOra&&typeof d.maxOra==='object'?d.maxOra:{},sconti:Array.isArray(d.sconti)?d.sconti:[],googleReview:String(d.googleReview||'')}}render();publishOcc()},()=>{});
+  db.doc('pubblico/calendario').onSnapshot(s=>{if(s.exists){const d=s.data();cal={chiusoSett:Array.isArray(d.chiusoSett)?d.chiusoSett.map(Number):[1],orari:Array.isArray(d.orari)&&d.orari.length?d.orari.map(String):DEF_ORARI,giorni:d.giorni&&typeof d.giorni==='object'?d.giorni:{},autoMax:Number.isFinite(+d.autoMax)?+d.autoMax:6,soloRichSett:Array.isArray(d.soloRichSett)?d.soloRichSett.map(Number):[6],autoSett:d.autoSett&&typeof d.autoSett==='object'?d.autoSett:null,maxOra:d.maxOra&&typeof d.maxOra==='object'?d.maxOra:{},sconti:Array.isArray(d.sconti)?d.sconti:[],googleReview:String(d.googleReview||''),tg:d.tg&&typeof d.tg==='object'?d.tg:null}}render();publishOcc()},()=>{});
   db.doc('config/catalogo').onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().items)&&s.data().items.length){catalogo=s.data().items.map(x=>({n:String(x.n),c:String(x.c||'Altro'),d:Array.isArray(x.d)?x.d:[]}))}if(tab==='spesa')renderSpesa()},()=>{});
   db.doc('pubblico/menu').onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().cats)){MENU=s.data();menuLive=true;if(tab==='menu'&&mTab==='p'&&!document.querySelector('#miSheet.open,#mcSheet.open')&&!document.getElementById('tgBack'))renderMP()}else if(!MENU)menuLoad()},()=>{menuLoad()});
   try{fbSeen=+localStorage.getItem('bo_fbSeen')||0}catch(_){}

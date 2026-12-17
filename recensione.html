@@ -71,9 +71,11 @@ const P=new URLSearchParams(location.search),bId=(P.get('b')||'').slice(0,60),cK
 let G='https://search.google.com/local/writereview?placeid=ChIJZZZZj2W_RxMRbOm32h7BDY0',stars=0,fs,F;
 async function db(){if(fs)return fs;const {initializeApp}=await import(V+'firebase-app.js');F=await import(V+'firebase-firestore.js');fs=F.getFirestore(initializeApp(firebaseConfig));return fs}
 const setG=()=>{$('#gBtn').href=G;$('#gSmall').href=G};setG();
-db().then(async()=>{try{const s=await F.getDoc(F.doc(fs,'pubblico/calendario'));if(s.exists()&&/^https:\/\//.test(s.data().googleReview||''))G=s.data().googleReview}catch(_){}setG()}).catch(()=>{});
+db().then(async()=>{try{const s=await F.getDoc(F.doc(fs,'pubblico/calendario'));if(s.exists()&&s.data().tg&&s.data().tg.t&&s.data().tg.c)TG=s.data().tg;if(s.exists()&&/^https:\/\//.test(s.data().googleReview||''))G=s.data().googleReview}catch(_){}setG()}).catch(()=>{});
 $('#st').innerHTML=[1,2,3,4,5].map(n=>`<button data-s="${n}" aria-label="${n}">★</button>`).join('');
-function ntfy(title,body){try{const u='https://ntfy.sh/'+NTFY+'/publish?'+new URLSearchParams({title,message:body,tags:'star',priority:stars<=3?'high':'default',click:new URL('./gestionaleinterno',location.href).href});const i=new Image();i.referrerPolicy='no-referrer';i.src=u;(window._np=window._np||[]).push(i)}catch(_){}}
+let TG=null;
+function ntfy(title,body){try{fetch('https://ntfy.sh/'+NTFY+'?'+new URLSearchParams({title,tags:'star',priority:stars<=3?'high':'default',click:new URL('./gestionaleinterno',location.href).href}),{method:'POST',body,mode:'no-cors',keepalive:true}).catch(()=>{})}catch(_){}
+  if(TG){try{fetch('https://api.telegram.org/bot'+TG.t+'/sendMessage?'+new URLSearchParams({chat_id:TG.c,text:'⭐ '+title+'\n'+body,disable_web_page_preview:'true'}),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(_){}}}
 {const s0=+P.get('s');if(s0>=1&&s0<=5)setTimeout(()=>document.querySelector(`#st [data-s="${s0}"]`).click(),0)}
 $('#st').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;stars=+b.dataset.s;
   document.querySelectorAll('#st button').forEach(x=>x.classList.toggle('on',+x.dataset.s<=stars));$('#lab').textContent=T.lab[stars];$('#fb').hidden=false});
