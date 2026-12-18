@@ -178,8 +178,10 @@ const NTFY_TOK='tk_gmph3g1er02mbl49iphda8wnvl5vp'; // chiave di accesso ntfy (ac
 function ntfyAuth(){if(!NTFY_TOK)return'';try{return'&auth='+btoa('Bearer '+NTFY_TOK).replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_')}catch(_){return''}}
 let TG;// Telegram (impostato dal titolare nel gestionale)
 async function tgCfg(){if(TG!==undefined)return TG;try{await db();const s=await F.getDoc(F.doc(fs,'pubblico/calendario'));TG=s.exists()&&s.data().tg&&s.data().tg.t&&s.data().tg.c?s.data().tg:null}catch(_){TG=null}return TG}
+const W3F_KEY='1fa720cd-60e4-4101-a435-e316a249d9d7'; // email di avviso (Web3Forms)
 async function ntfyPing(p){const title=p.title||'',msg=p.message||'';
   try{const _u='https://ntfy.sh/'+NTFY+'?'+new URLSearchParams({title,tags:p.tags||'',priority:p.priority||'default',click:p.click||''})+ntfyAuth();if(!(navigator.sendBeacon&&navigator.sendBeacon(_u,new Blob([msg],{type:'text/plain'}))))fetch(_u,{method:'POST',body:msg,mode:'no-cors',keepalive:true}).catch(()=>{})}catch(_){}
+  try{fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:W3F_KEY,subject:'Black-Out: '+(title||'Prenotazione'),from_name:'Prenotazioni Black-Out',message:msg+(p.click?'\n\nGestionale: '+p.click:'')}),keepalive:true}).catch(()=>{})}catch(_){}
   const tg=await tgCfg();if(tg){try{fetch('https://api.telegram.org/bot'+tg.t+'/sendMessage?'+new URLSearchParams({chat_id:tg.c,text:(title?'🔔 '+title+'\n':'')+msg,disable_web_page_preview:'true'}),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(_){}}}
 const WA_NUM='393275406999'; // numero WhatsApp del locale, es. '393331234567' (vuoto = nascosto)
 let TIMES=['19:00','19:30','20:00','20:30','21:00','21:30','22:00','22:30'],cal={chiusoSett:[1],giorni:{},autoMax:6,soloRichSett:[6],autoSett:null,maxOra:{},sconti:[]},occ={},occC={},moving=null;
