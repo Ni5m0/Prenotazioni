@@ -158,9 +158,11 @@ input[type=date]{color-scheme:dark}
     <div class="sum" id="sum"></div>
     <p id="waTip" hidden style="color:#d8ceb9">Ultimo passo: si apre WhatsApp, premi <b>Invia</b> per completare la prenotazione.</p>
     <a class="btn" id="wa" hidden rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:12px;background:#25d366">Completa su WhatsApp</a>
+    <a class="btn" id="stLink" hidden style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:8px">SEGUI LO STATO DELLA PRENOTAZIONE</a>
+    <p id="stTip" hidden style="color:#a79e8b;font-size:14px;margin:0 0 14px">La pagina si aggiorna da sola appena confermiamo. Salvala nei preferiti: da lì puoi anche spostare o annullare.</p>
     <button class="btn" id="again">Nuova prenotazione</button>
   </section>
-  <p class="foot">Black-Out · Casamassima — la prenotazione è valida dopo la nostra conferma.</p>
+  <p class="foot"><a id="myLink" href="stato.html" hidden style="color:#c6994a">Le mie prenotazioni</a><br>Black-Out · Casamassima — la prenotazione è valida dopo la nostra conferma.</p>
 </main>
 <script type="module">
 import {firebaseConfig} from './firebase-config.js?v=2';
@@ -174,14 +176,10 @@ const MM=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agos
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const src=({google:'Google',whatsapp:'WhatsApp',wa:'WhatsApp',instagram:'Instagram',ig:'Instagram',facebook:'Facebook',fb:'Facebook',gpt:'ChatGPT',chatgpt:'ChatGPT',meta:'Meta',ads:'Meta',meta:'Meta',tiktok:'TikTok',tt:'TikTok'})[(new URLSearchParams(location.search).get('da')||'').toLowerCase()]||(d=>/^[a-z0-9_-]{2,18}$/i.test(d)?d[0].toUpperCase()+d.slice(1):'Sito')(new URLSearchParams(location.search).get('da')||'');
 const NTFY='blackout-fxkjxsf4dm1k'; // canale notifiche (app ntfy)
-const NTFY_TOK='tk_gmph3g1er02mbl49iphda8wnvl5vp'; // chiave di accesso ntfy (account blackoutpub): incollala tra gli apici
-function ntfyAuth(){if(!NTFY_TOK)return'';try{return'&auth='+btoa('Bearer '+NTFY_TOK).replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_')}catch(_){return''}}
 let TG;// Telegram (impostato dal titolare nel gestionale)
 async function tgCfg(){if(TG!==undefined)return TG;try{await db();const s=await F.getDoc(F.doc(fs,'pubblico/calendario'));TG=s.exists()&&s.data().tg&&s.data().tg.t&&s.data().tg.c?s.data().tg:null}catch(_){TG=null}return TG}
-const W3F_KEY='1fa720cd-60e4-4101-a435-e316a249d9d7'; // email di avviso (Web3Forms)
 async function ntfyPing(p){const title=p.title||'',msg=p.message||'';
-  try{const _u='https://ntfy.sh/'+NTFY+'?'+new URLSearchParams({title,tags:p.tags||'',priority:p.priority||'default',click:p.click||''})+ntfyAuth();if(!(navigator.sendBeacon&&navigator.sendBeacon(_u,new Blob([msg],{type:'text/plain'}))))fetch(_u,{method:'POST',body:msg,mode:'no-cors',keepalive:true}).catch(()=>{})}catch(_){}
-  try{fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:W3F_KEY,subject:'Black-Out: '+(title||'Prenotazione'),from_name:'Prenotazioni Black-Out',message:msg+(p.click?'\n\nGestionale: '+p.click:'')}),keepalive:true}).catch(()=>{})}catch(_){}
+  try{fetch('https://ntfy.sh/'+NTFY+'?'+new URLSearchParams({title,tags:p.tags||'',priority:p.priority||'default',click:p.click||''}),{method:'POST',body:msg,mode:'no-cors',keepalive:true}).catch(()=>{})}catch(_){}
   const tg=await tgCfg();if(tg){try{fetch('https://api.telegram.org/bot'+tg.t+'/sendMessage?'+new URLSearchParams({chat_id:tg.c,text:(title?'🔔 '+title+'\n':'')+msg,disable_web_page_preview:'true'}),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(_){}}}
 const WA_NUM='393275406999'; // numero WhatsApp del locale, es. '393331234567' (vuoto = nascosto)
 let TIMES=['19:00','19:30','20:00','20:30','21:00','21:30','22:00','22:30'],cal={chiusoSett:[1],giorni:{},autoMax:6,soloRichSett:[6],autoSett:null,maxOra:{},sconti:[]},occ={},occC={},moving=null;
@@ -242,7 +240,7 @@ function renderMode(){
   $('#info2')&&($('#info2').innerHTML=sc?`<span class="scb">-${sc}%</span> Sconto online per questa prenotazione${scontoNota(date,time)?`<br><small>${esc(scontoNota(date,time))}</small>`:''}`:'');$('#info2').hidden=!sc;
   document.querySelector('.mode').hidden=!!moving;if(moving)mode='online';
   $('#mOnT').textContent=a?'Conferma online':'Richiesta online';
-  $('#mOnS').textContent=a?'Il tavolo è confermato subito.':(autoFor(date)&&people>autoFor(date)?`Per gruppi oltre ${autoFor(date)} persone ti confermiamo noi su WhatsApp.`:'Per questo giorno e orario ti confermiamo noi su WhatsApp.');
+  $('#mOnS').textContent=a?'Il tavolo è confermato subito.':(autoFor(date)&&people>autoFor(date)?`Per gruppi oltre ${autoFor(date)} persone ti confermiamo noi: segui lo stato dal link che ricevi.`:'Per questo giorno e orario ti confermiamo noi: segui lo stato dal link che ricevi.');
   const waOpt=document.querySelector('input[name=mode][value=wa]').closest('label');waOpt.hidden=!WA_NUM;if(!WA_NUM)mode='online';
   $('#send').textContent=moving?(a?'CONFERMA LO SPOSTAMENTO':'INVIA RICHIESTA DI SPOSTAMENTO'):mode==='wa'?'PRENOTA SU WHATSAPP':a?'CONFERMA PRENOTAZIONE':'INVIA RICHIESTA';
   $('#info').textContent=mode==='wa'?'Dopo il tocco premi Invia su WhatsApp per completare.':a?'':'La prenotazione sarà valida dopo il nostro messaggio di conferma.';
@@ -270,11 +268,16 @@ $('#f').addEventListener('submit',async e=>{
   try{
     await db();
     const sNotes=moving?('DA:'+moving.date+(moving.time?' '+moving.time:'')+' '+notes).trim().slice(0,250):notes;
-    await F.addDoc(F.collection(fs,'richieste'),{name,phone,people,date,time,notes:sNotes,source:moving?'Spostamento':mode==='wa'?'WhatsApp':src,stato:'nuova',auto,createdAt:F.serverTimestamp()});
+    let tk='';if(mode!=='wa'){tk=Array.from(crypto.getRandomValues(new Uint8Array(15)),x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');
+      try{await F.setDoc(F.doc(fs,'stato/'+tk),{s:'nuova',n:name.split(' ')[0].slice(0,30),date,time,people,auto,mv:!!moving,at:F.serverTimestamp()})}catch(_){tk=''}}
+    await F.addDoc(F.collection(fs,'richieste'),{name,phone,people,date,time,notes:sNotes,source:moving?'Spostamento':mode==='wa'?'WhatsApp':src,stato:'nuova',auto,createdAt:F.serverTimestamp(),...(tk?{tk}:{}),...(moving&&mvTk?{otk:mvTk}:{})});
+    if(tk){try{const L=JSON.parse(localStorage.getItem('bo_my')||'[]').filter(x=>x&&x.tk!==tk);L.unshift({tk,date,time,people,name,phone});localStorage.setItem('bo_my',JSON.stringify(L.slice(0,10)))}catch(_){}
+      $('#stLink').href='stato.html?id='+tk;$('#myLink').hidden=false}
+    $('#stLink').hidden=!tk;$('#stTip').hidden=!tk;
     const sc=scontoFor(date,time),d=pd(date),txt=`${moving?'SPOSTA da '+fmtD(moving.date)+(moving.time?' '+moving.time:'')+' → ':''}${name} · ${people} pers. · ${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]} alle ${time}${notes?' · '+notes:''} (${src})`;
     ntfyPing({...{title:moving?(auto?'Spostamento automatico':'Spostamento da confermare'):auto?'Prenotazione online confermata':'Nuova richiesta da confermare',tags:'bell',priority:'high',click:new URL('./gestionaleinterno',location.href).href},message:txt});
     $('#dTitle').textContent=moving?(auto?'Spostamento inviato!':'Richiesta di spostamento inviata!'):mode==='wa'?'Quasi fatto!':auto?'Prenotazione confermata!':'Richiesta inviata!';
-    $('#dText').textContent=moving?(auto?'C\'è posto: la tua prenotazione viene spostata in automatico. Se qualcosa non torna ti scriviamo su WhatsApp.':'Ti confermiamo lo spostamento su WhatsApp il prima possibile. Fino ad allora resta valida la prenotazione di prima.'):mode==='wa'?'Manca solo un passaggio.':auto?'Ti aspettiamo! Per spostarla o annullarla torna su questa pagina.':'Grazie! Ti confermiamo il tavolo su WhatsApp il prima possibile.';
+    $('#dText').textContent=moving?(auto?'C\'è posto: la tua prenotazione viene spostata in automatico. Se qualcosa non torna ti scriviamo su WhatsApp.':'Ti confermiamo lo spostamento il prima possibile: lo vedi dal link qui sotto. Fino ad allora resta valida la prenotazione di prima.'):mode==='wa'?'Manca solo un passaggio.':auto?'Ti aspettiamo! Per spostarla o annullarla usa il link qui sotto.':'Grazie! Ti confermiamo il tavolo il prima possibile: la conferma la vedi dal link qui sotto.';
     if(WA_NUM){const msg=`Ciao Black-Out! Vorrei prenotare un tavolo${sc?' (sconto online -'+sc+'%'+(scontoNota(date,time)?', '+scontoNota(date,time).replace(/\.$/,''):'')+')':''}:\nNome: ${name}\nGiorno: ${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]}\nOrario: ${time}\nPersone: ${people}${notes?'\nNote: '+notes:''}`;
       const u='https://wa.me/'+WA_NUM+'?text='+encodeURIComponent(msg);$('#wa').href=u;$('#wa').hidden=mode!=='wa';$('#waTip').hidden=mode!=='wa';if(mode==='wa')setTimeout(()=>{location.href=u},900)}
     $('#sum').innerHTML=`<b>${esc(name)}</b><br>${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]} · ${time} · ${people} ${people===1?'persona':'persone'}${sc?'<br><span class="scb">-'+sc+'%</span> sconto online'+(scontoNota(date,time)?'<br><small style="color:#a79e8b">'+esc(scontoNota(date,time))+'</small>':''):''}${notes?'<br><span style="color:#a79e8b">'+esc(notes)+'</span>':''}`;
@@ -285,7 +288,8 @@ $('#f').addEventListener('submit',async e=>{
 });
 async function refreshOcc(){try{if(!fs)return;const o=await F.getDoc(F.doc(fs,'pubblico/occupazione'));if(o.exists()){occ=o.data().d||{};occC=o.data().c||{}}if(step===1)renderTimes();if(step===2)renderPpl()}catch(_){}}
 function mvTimes(){$('#mvTime').innerHTML='<option value="">Non ricordo</option>'+TIMES.map(t=>`<option>${t}</option>`).join('')}
-mvTimes();$('#mvDate').min=today;
+let mvTk='';mvTimes();$('#mvDate').min=today;
+try{const L=JSON.parse(localStorage.getItem('bo_my')||'[]');if(L.length){$('#myLink').hidden=false;const q=new URLSearchParams(location.search);if(q.get('sposta')){const m=L.find(x=>x.tk===q.get('sposta'))||{};mvTk=m.tk||'';setTimeout(()=>{$('#mvOpen').click();if(m.name)$('#mvName').value=m.name;if(m.phone)$('#mvPhone').value=m.phone;if(m.date)$('#mvDate').value=m.date;if(m.time)$('#mvTime').value=m.time},50)}}}catch(_){}
 $('#mvOpen').addEventListener('click',()=>{$('#flow').hidden=true;$('#mv').hidden=false;$('#back').disabled=false;$('#mvErr').textContent='';$('#mvName').value=$('#mvName').value||$('#name').value;scrollTo({top:0})});
 function mvClose(){$('#mv').hidden=true;$('#flow').hidden=false;go(step)}
 $('#mvBack').addEventListener('click',()=>{moving=null;mvClose()});
@@ -296,7 +300,7 @@ $('#mvF').addEventListener('submit',async e=>{e.preventDefault();const er=$('#mv
   if(!/^\d{4}-\d{2}-\d{2}$/.test(od)||od<today)return er.textContent='Scegli il giorno della prenotazione.';
   if(act==='sposta'){moving={date:od,time:ot};$('#name').value=name;$('#phone').value=phone;date='';time='';people=0;morePpl=false;mvClose();go(0);return}
   const b=$('#mvGo');b.disabled=true;b.textContent='INVIO…';
-  try{await db();await F.addDoc(F.collection(fs,'richieste'),{name,phone,people:1,date:od,time:ot||'00:00',notes:'',source:'Disdetta',stato:'nuova',auto:true,createdAt:F.serverTimestamp()});
+  try{await db();await F.addDoc(F.collection(fs,'richieste'),{name,phone,people:1,date:od,time:ot||'00:00',notes:'',source:'Disdetta',stato:'nuova',auto:true,createdAt:F.serverTimestamp(),...(mvTk?{otk:mvTk}:{})});
     ntfyPing({...{title:'Disdetta online',tags:'x',priority:'high',click:new URL('./gestionaleinterno',location.href).href},message:`${name} · ${fmtD(od)}${ot?' '+ot:''} · ${phone}`});
     $('#dTitle').textContent='Disdetta inviata';$('#dText').textContent='Grazie per averci avvisato: liberiamo il tavolo. Se non troviamo la prenotazione ti scriviamo su WhatsApp.';
     $('#sum').innerHTML=`<b>${esc(name)}</b><br>${fmtD(od)}${ot?' · '+ot:''}`;$('#wa').hidden=true;$('#waTip').hidden=true;

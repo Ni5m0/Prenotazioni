@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La tua prenotazione · Black-Out</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0c0a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+:root{--bg:#0b0a08;--line:#4a4436;--gold:#c6994a;--ink:#f5efe3;--mute:#a79e8b}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Archivo,system-ui,sans-serif;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:16px 14px 48px}
+header{display:flex;align-items:center;min-height:56px}
+header img{height:54px;width:auto}
+header nav{margin-left:auto;display:flex;gap:14px}
+header nav a{color:var(--mute);text-decoration:none;font-size:15px}
+.card{background:#1a1712;border:1px solid var(--line);border-radius:18px;padding:22px 18px;margin:18px 0;text-align:center}
+.ic{font-size:46px;line-height:1;margin-bottom:10px}
+h1{font-size:27px;line-height:1.12;margin:12px 0 6px;font-stretch:88%}
+.sub{color:var(--mute);margin:0 0 16px}
+.det{font-size:20px;font-weight:700;margin:14px 0;font-stretch:92%}
+.det small{display:block;font-weight:400;color:var(--mute);font-size:15px}
+.pill{display:inline-block;padding:5px 12px;border-radius:99px;font-size:14px;font-weight:700;letter-spacing:.03em}
+.p-ok{background:#1f3b26;color:#7ee39a}.p-wait{background:#3a3220;color:#f0c76a}.p-no{background:#3d1f1f;color:#ff8b8b}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:14px;border:0;background:var(--gold);color:#111;font:inherit;font-weight:800;font-size:17px;text-decoration:none;margin-top:10px}
+.btn.g{background:#26231d;color:var(--ink);border:1px solid var(--line)}
+.btn.wa{background:#25d366;color:#08130b}
+.alt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.alt span{background:#26231d;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:700}
+.live{font-size:13px;color:#8d846f;margin-top:14px}
+.live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7ee39a;margin-right:6px;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.25}}
+h2{font-size:16px;color:var(--mute);font-weight:600;margin:26px 0 8px}
+.my a{display:flex;justify-content:space-between;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;color:var(--ink);text-decoration:none;background:#14120e}
+.my a.cur{border-color:var(--gold)}
+.my small{color:var(--mute)}
+.foot{font-size:14px;color:#8d846f;text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+<main>
+  <header><a href="./"><img src="logo.png" alt="Black-Out"></a><nav><a href="menu">Menù</a><a href="prenota.html">Prenota</a></nav></header>
+  <section class="card" id="card"><div class="ic">⏳</div><h1>Carico la prenotazione…</h1></section>
+  <section class="my" id="my" hidden><h2>Le tue prenotazioni su questo telefono</h2><div id="myL"></div></section>
+  <p class="foot">Black-Out · Casamassima<br>Questa pagina si aggiorna da sola: salvala nei preferiti.</p>
+</main>
+<script type="module">
+import {firebaseConfig} from './firebase-config.js?v=2';
+const V='https://www.gstatic.com/firebasejs/10.12.2/';
+const WA_NUM='393275406999',MAPS='https://www.google.com/maps/search/?api=1&query=Black-Out+Casamassima&query_place_id=ChIJZZZZj2W_RxMRbOm32h7BDY0';
+const GG=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'],MM=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const fd=s=>{const d=pd(s);return `${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]}`};
+const today=(d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date());
+const id=(new URLSearchParams(location.search).get('id')||'').replace(/[^a-z0-9]/g,'');
+let L=[];try{L=JSON.parse(localStorage.getItem('bo_my')||'[]')}catch(_){}
+const mine=L.find(x=>x.tk===id);
+
+function renderMy(){const o=L.filter(x=>x.tk!==id||!id);if(!L.length||(id&&!o.length))return;$('#my').hidden=false;
+  $('#myL').innerHTML=L.map(x=>`<a href="stato.html?id=${esc(x.tk)}" class="${x.tk===id?'cur':''}"><span><b>${esc(fd(x.date))}</b><br><small>${esc(x.time)} · ${esc(x.people)} pers.</small></span><span>›</span></a>`).join('')}
+renderMy();
+
+function ics(d){const t=d.time.replace(':',''),dt=d.date.replace(/-/g,'');const[h,m]=d.time.split(':').map(Number);const e=new Date(2000,0,1,h+2,m),et=String(e.getHours()).padStart(2,'0')+String(e.getMinutes()).padStart(2,'0');
+  const ed=e.getDate()>1?(x=>{x.setDate(x.getDate()+1);return `${x.getFullYear()}${String(x.getMonth()+1).padStart(2,'0')}${String(x.getDate()).padStart(2,'0')}`})(pd(d.date)):dt;
+  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Black-Out//IT','BEGIN:VEVENT','UID:'+id+'@blackoutpub.it',`DTSTART:${dt}T${t}00`,`DTEND:${ed}T${et}00`,`SUMMARY:Black-Out · tavolo per ${d.people}`,'LOCATION:Black-Out\\, Casamassima','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  return URL.createObjectURL(new Blob([txt],{type:'text/calendar'}))}
+
+function render(d){
+  const past=d.date<today,wa=t=>WA_NUM?`<a class="btn wa" href="https://wa.me/${WA_NUM}?text=${encodeURIComponent(t)}" rel="noopener">Scrivici su WhatsApp</a>`:'';
+  const det=`<div class="det">${esc(fd(d.date))} · ${esc(d.time)}<small>${esc(d.people)} ${+d.people===1?'persona':'persone'}${d.n?' · a nome di '+esc(d.n):''}</small></div>`;
+  const mod=!past?`<a class="btn g" href="prenota.html?sposta=${esc(id)}">Sposta o annulla</a>`:'';
+  const s=d.s==='nuova'&&d.auto?'confermata':d.s;let h='';
+  if(s==='confermata')h=`<div class="ic">✅</div><span class="pill p-ok">CONFERMATA</span><h1>${past?'Grazie della visita!':'Ti aspettiamo!'}</h1>${det}
+    ${past?'<a class="btn" href="recensione.html">Lascia una recensione</a>':`<a class="btn" id="cal" download="black-out.ics">Aggiungi al calendario</a><a class="btn g" href="${MAPS}" rel="noopener">Come arrivare</a><a class="btn g" href="menu">Guarda il menù</a>${mod}`}`;
+  else if(s==='nuova')h=`<div class="ic">⏳</div><span class="pill p-wait">IN ATTESA DI CONFERMA</span><h1>Abbiamo ricevuto la richiesta</h1><p class="sub">Appena confermiamo, lo vedi qui: non serve fare altro.</p>${det}<a class="btn g" href="menu">Intanto guarda il menù</a>${mod}`;
+  else if(s==='attesa')h=`<div class="ic">🕒</div><span class="pill p-wait">ORARIO PIENO</span><h1>Alle ${esc(d.time)} siamo al completo</h1>${Array.isArray(d.alt)&&d.alt.length?`<p class="sub">Per ${esc(fd(d.date))} abbiamo posto alle:</p><div class="alt">${d.alt.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:'<p class="sub">Prova un altro giorno o orario.</p>'}
+    <a class="btn" href="prenota.html">Prenota un altro orario</a>${wa(`Ciao Black-Out, per ${fd(d.date)} va bene alle `+(d.alt&&d.alt[0]||'')+'?')}`;
+  else if(s==='rifiutata')h=`<div class="ic">😔</div><span class="pill p-no">AL COMPLETO</span><h1>Ci dispiace, siamo pieni</h1>${det}<p class="sub">Speriamo di vederti un'altra sera.</p><a class="btn" href="prenota.html">Scegli un altro giorno</a>`;
+  else if(s==='cancellata')h=`<div class="ic">✕</div><span class="pill p-no">CANCELLATA</span><h1>Prenotazione cancellata</h1>${det}<a class="btn" href="prenota.html">Nuova prenotazione</a>`;
+  else if(s==='spostata')h=`<div class="ic">↪</div><span class="pill p-wait">SPOSTATA</span><h1>Prenotazione spostata</h1>${d.nd?`<div class="det">Ora: ${esc(fd(d.nd))} · ${esc(d.nt||'')}</div>`:''}<p class="sub">Trovi la nuova prenotazione qui sotto.</p>`;
+  else h=`<div class="ic">ℹ️</div><h1>Prenotazione</h1>${det}`;
+  $('#card').innerHTML=h+(s==='nuova'||s==='confermata'&&!past?'<p class="live"><i></i>Aggiornata in tempo reale</p>':'');
+  const c=$('#cal');if(c)c.href=ics(d);
+  document.title=(s==='confermata'?'✅ ':s==='nuova'?'⏳ ':'')+'La tua prenotazione · Black-Out';
+}
+function none(){$('#card').innerHTML=`<div class="ic">🔎</div><h1>${id?'Prenotazione non trovata':'Le tue prenotazioni'}</h1><p class="sub">${id?'Il link potrebbe essere incompleto.':L.length?'Scegli una prenotazione qui sotto.':'Da questo telefono non risultano prenotazioni.'}</p><a class="btn" href="prenota.html">Prenota un tavolo</a>`}
+
+if(!id){none()}else{
+  try{const {initializeApp}=await import(V+'firebase-app.js');const F=await import(V+'firebase-firestore.js');const fs=F.getFirestore(initializeApp(firebaseConfig));
+    F.onSnapshot(F.doc(fs,'stato/'+id),s=>{if(!s.exists())return none();const d=s.data();render(d);
+      if(mine){const i=L.indexOf(mine);if(d.date!==mine.date||d.time!==mine.time||+d.people!==+mine.people){L[i]={...mine,date:d.date,time:d.time,people:d.people};try{localStorage.setItem('bo_my',JSON.stringify(L))}catch(_){}renderMy()}}
+    },()=>{$('#card').innerHTML='<div class="ic">⚠️</div><h1>Connessione assente</h1><p class="sub">Riprova tra poco.</p>'})
+  }catch(_){$('#card').innerHTML='<div class="ic">⚠️</div><h1>Connessione assente</h1><p class="sub">Riprova tra poco.</p>'}
+}
+</script>
+</body>
+</html>

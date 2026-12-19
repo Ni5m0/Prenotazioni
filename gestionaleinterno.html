@@ -988,10 +988,11 @@ $('#form').addEventListener('submit',async e=>{
   const data={name,phone:$('#fPhone').value.trim(),people:Math.max(1,+$('#fPeople').value||1),date,time,tables:[...fSel],source:$('#fSource').value,status:$('#fStatus').value,notes:$('#fNotes').value.trim(),sconto:(v=>v?'-'+v+'%':'')($('#fSconto').value.replace(/[^\d]/g,'')),updatedAt:now};
   const btn=$('#fSave');btn.disabled=true;
   try{
-    if(editing){const cur=getB(editing);data.createdAt=cur?.createdAt||now;if(cur?.createdBy)data.createdBy=cur.createdBy;if(cur?.online)data.online=true;if(cur?.occasione)data.occasione=cur.occasione;await db.doc('bookings/'+editing).set(withLog(cur,'Modificata',data))}
+    if(!editing&&rEdit&&rEdit.tk)data.tk=rEdit.tk;
+    if(editing){const cur=getB(editing);data.createdAt=cur?.createdAt||now;if(cur?.tk){data.tk=cur.tk;if(cur.date!==data.date||cur.time!==data.time||+cur.people!==data.people)stUp(cur.tk,{date:data.date,time:data.time,people:data.people});stBk(cur,data.status)}if(cur?.createdBy)data.createdBy=cur.createdBy;if(cur?.online)data.online=true;if(cur?.occasione)data.occasione=cur.occasione;await db.doc('bookings/'+editing).set(withLog(cur,'Modificata',data))}
     else{data.createdAt=now;data.createdBy=who();await db.collection('bookings').add(withLog(null,rEdit?'Confermata (richiesta online)':'Creata',data))}
     if(!editing&&qEdit){pending=pending.filter(x=>x!==qEdit);qEdit=null;renderQ()}
-    if(!editing&&rEdit){try{await db.doc('richieste/'+rEdit.id).update({stato:'confermata',...sig('ges')})}catch(e){}rEdit=null}
+    if(!editing&&rEdit){try{await db.doc('richieste/'+rEdit.id).update({stato:'confermata',...sig('ges')})}catch(e){}stUp(rEdit.tk,{s:'confermata',date:data.date,time:data.time,people:data.people});rEdit=null}
     closeAll();toast('Prenotazione salvata');go(date);if(date<winStart)loadOld(date);
   }catch(err){toast(errMsg(err))}finally{btn.disabled=false}
 });
@@ -1198,7 +1199,7 @@ function renderBk(){setTimeout(renderBkMenu,0);
     <button type="button" class="btn" id="bOpenCli" style="margin-top:14px;width:100%">Apri scheda cliente</button>`:'<p class="meta">Nessun dato cliente.</p>';
   $('#bCancel').textContent=st==='cancellata'?'Ripristina prenotazione':'Cancella prenotazione';
 }
-async function updBk(d,a){if(!db||!bkId)return;const cur=getB(bkId);const x={...d,updatedAt:new Date().toISOString()};if(d.status)Object.assign(x,sig('stato'));try{await db.doc('bookings/'+bkId).update(a?withLog(cur,a,x):x);if(cur&&cur.date<winStart)loadOld(cur.date)}catch(e){toast(errMsg(e))}}
+async function updBk(d,a){if(!db||!bkId)return;const cur=getB(bkId);const x={...d,updatedAt:new Date().toISOString()};if(d.status)Object.assign(x,sig('stato'));try{await db.doc('bookings/'+bkId).update(a?withLog(cur,a,x):x);if(d.status)stBk(cur,d.status);if(cur&&cur.date<winStart)loadOld(cur.date)}catch(e){toast(errMsg(e))}}
 $('#bSt').addEventListener('click',e=>{const x=e.target.closest('[data-st]');if(!x)return;const cur=getB(bkId),d={status:x.dataset.st};
   if(AUTOTAV&&VISIT.has(d.status)&&cur&&!manualIds(cur).length){const a=plan(cur.date).as.get(bkId);if(a)d.tables=a.ids}updBk(d,STL[d.status])});
 document.querySelectorAll('[data-bt]').forEach(x=>x.addEventListener('click',()=>{bTab=x.dataset.bt;renderBk()}));
@@ -1411,7 +1412,7 @@ const FLOW=['confermata','arrivata','tavolo','conto','liberato'];
 async function setStatus(id,st){const cur=getB(id);if(!cur||!db||cur.status===st)return;
   const d={status:st,updatedAt:new Date().toISOString(),...sig('stato')};
   if(AUTOTAV&&VISIT.has(st)&&!manualIds(cur).length){const a=plan(cur.date).as.get(id);if(a)d.tables=a.ids}
-  try{await db.doc('bookings/'+id).update(withLog(cur,STL[st]||st,d));if(cur.date<winStart)loadOld(cur.date);toast(cur.name+': '+STL[st])}catch(e){toast(errMsg(e))}}
+  try{await db.doc('bookings/'+id).update(withLog(cur,STL[st]||st,d));stBk(cur,st);if(cur.date<winStart)loadOld(cur.date);toast(cur.name+': '+STL[st])}catch(e){toast(errMsg(e))}}
 let stId=null;
 function openSt(id){const b=getB(id);if(!b)return;stId=id;const st=b.status||'confermata';
   $('#stT').textContent=b.name;$('#stM').textContent=`${b.time} · ${b.people} persone`;
@@ -1789,15 +1790,19 @@ function canAutoReq(r){const k=rKind(r);if(!r.auto||r.stato!=='nuova')return fal
   return bookedAt(r.date,r.time)<=maxFor(r.date,r.time)&&plan(r.date,{...r,id:'__r',status:'confermata',tables:[]}).as.has('__r')}
 async function applyMove(r,o,by){const now=new Date().toISOString(),from=`${fmtShort(o.b.date)} ${o.b.time}`,sc=o.b.source==='TheFork'?o.b.sconto||'':scTxt(scontoFor(r.date,r.time));
   const d={date:r.date,time:r.time,people:+r.people,updatedAt:now,sconto:sc};if(o.b.date!==r.date||o.b.time!==r.time)d.tables=[];const n=rNotes(r);if(n)d.notes=[o.b.notes,n].filter(Boolean).join(' · ');
-  await db.doc('bookings/'+o.id).update(withLog(o.b,`${by==='cliente'?'Spostata dal cliente online':'Spostata'} (era ${from})`,d,by));await db.doc('richieste/'+r.id).update({stato:'confermata',gesBy:by==='cliente'?'automatico':who(),gesAt:now})}
-async function applyCancel(r,o,by){const now=new Date().toISOString();await db.doc('bookings/'+o.id).update(withLog(o.b,by==='cliente'?'Cancellata dal cliente online':'Cancellata',{status:'cancellata',updatedAt:now,statoBy:by,statoAt:now},by));await db.doc('richieste/'+r.id).update({stato:'confermata',gesBy:by==='cliente'?'automatico':who(),gesAt:now})}
+  await db.doc('bookings/'+o.id).update(withLog(o.b,`${by==='cliente'?'Spostata dal cliente online':'Spostata'} (era ${from})`,d,by));await db.doc('richieste/'+r.id).update({stato:'confermata',gesBy:by==='cliente'?'automatico':who(),gesAt:now});
+  stUp(r.tk,{s:'confermata',date:r.date,time:r.time,people:+r.people});stUp(r.otk&&r.otk!==r.tk?r.otk:'',{s:'spostata',nd:r.date,nt:r.time});if(o.b.tk&&o.b.tk!==r.otk&&o.b.tk!==r.tk)stUp(o.b.tk,{s:'spostata',nd:r.date,nt:r.time})}
+async function applyCancel(r,o,by){const now=new Date().toISOString();await db.doc('bookings/'+o.id).update(withLog(o.b,by==='cliente'?'Cancellata dal cliente online':'Cancellata',{status:'cancellata',updatedAt:now,statoBy:by,statoAt:now},by));await db.doc('richieste/'+r.id).update({stato:'confermata',gesBy:by==='cliente'?'automatico':who(),gesAt:now});
+  stUp(r.otk,{s:'cancellata'});if(o.b.tk&&o.b.tk!==r.otk)stUp(o.b.tk,{s:'cancellata'})}
+async function stUp(tk,d){if(!tk||!db)return;try{await db.doc('stato/'+tk).update({...d,up:new Date().toISOString()})}catch(e){}}
+function stBk(cur,st){if(!cur||!cur.tk)return;if(st==='cancellata')stUp(cur.tk,{s:'cancellata'});else if(cur.status==='cancellata'&&st==='confermata')stUp(cur.tk,{s:'confermata'})}
 const accepting=new Set();
 async function autoAccept(r){
   if(accepting.has(r.id)||!db)return;accepting.add(r.id);
   const now=new Date().toISOString(),k=rKind(r);
   if(k!=='nuova'){const o=findOrig(r);try{if(o)await (k==='sposta'?applyMove(r,o,'cliente'):applyCancel(r,o,'cliente'))}catch(e){accepting.delete(r.id)}return}
-  try{await db.doc('bookings/r_'+r.id).set({name:r.name,phone:r.phone,people:+r.people,date:r.date,time:r.time,tables:[],source:r.source||'Sito',status:'confermata',notes:scNotes(r),sconto:scTxt(scontoFor(r.date,r.time)),online:true,createdAt:now,createdBy:'online',updatedAt:now,log:[{a:'Confermata online in automatico',by:'cliente',at:now}]});
-    await db.doc('richieste/'+r.id).update({stato:'confermata',gesBy:'automatico',gesAt:now})}catch(e){accepting.delete(r.id)}
+  try{await db.doc('bookings/r_'+r.id).set({name:r.name,phone:r.phone,people:+r.people,date:r.date,time:r.time,tables:[],source:r.source||'Sito',status:'confermata',notes:scNotes(r),sconto:scTxt(scontoFor(r.date,r.time)),online:true,createdAt:now,createdBy:'online',updatedAt:now,...(r.tk?{tk:r.tk}:{}),log:[{a:'Confermata online in automatico',by:'cliente',at:now}]});
+    await db.doc('richieste/'+r.id).update({stato:'confermata',gesBy:'automatico',gesAt:now});stUp(r.tk,{s:'confermata'})}catch(e){accepting.delete(r.id)}
 }
 /* ---- disponibilità pubblica (orari pieni) ---- */
 let occLast='',occT=null;
@@ -1823,7 +1828,7 @@ function freeTimes(r){const c=new Set(cfg.turni);for(let v=1140;v<=1350;v+=30)c.
 function renderReq(){
   const S=$('#req');S.hidden=tab!=='list'||!reqs.length;if(!reqs.length){S.innerHTML='';return}
   const list=[...reqs].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  S.innerHTML=`<h2>Richieste online (${list.length})</h2>`+list.map(r=>{
+  S.innerHTML=`<h2>Richieste online (${list.length})</h2><p class="hint" style="margin:-4px 0 8px">Con 📲 il cliente vede la conferma sulla sua pagina: premi solo <b>Conferma</b>, senza WhatsApp. Così il numero non rischia blocchi.</p>`+list.map(r=>{
     const kd=rKind(r);if(kd!=='nuova'){const o=findOrig(r),og=rOrig(r),giorno=fmtLong(r.date).toLowerCase();
       const of=o?`${fmtShort(o.b.date)} ${o.b.time} · ${o.b.people}p${o.b.source==='TheFork'?' · <b>TheFork</b>: cambiala anche lì':''}`:`<span class="nt">Prenotazione non trovata</span>${og?' ('+esc(fmtShort(og.date))+(og.time?' '+esc(og.time):'')+')':''}`;
       if(kd==='disdici'){const m=`Ciao ${r.name}, abbiamo cancellato la tua prenotazione${o?' di '+fmtLong(o.b.date).toLowerCase()+' alle '+o.b.time:''}. Speriamo di vederti presto al Black-Out!`;
@@ -1839,16 +1844,16 @@ function renderReq(){
     const scR=scontoFor(r.date,r.time),okMsg=`Ciao ${r.name}, ti confermiamo il tavolo al Black-Out per ${r.people} ${+r.people===1?'persona':'persone'} ${giorno} alle ${r.time}${scR?` con lo sconto del ${scR}%${scontoNota(r.date,r.time)?' ('+scontoNota(r.date,r.time).replace(/\.$/,'')+')':''}`:''}. Ti aspettiamo!`;
     const altMsg=`Ciao ${r.name}, ${giorno} alle ${r.time} siamo al completo per ${r.people} persone. `+(alt.length?`Possiamo offrirti un tavolo alle ${alt.join(', alle ')}. Quale preferisci?`:'Possiamo provare un altro giorno?');
     const noMsg=`Ciao ${r.name}, ci dispiace ma ${giorno} siamo al completo. Speriamo di vederti presto al Black-Out!`;
-    return `<article class="bk" data-rid="${esc(r.id)}"><div class="pp"><b>${esc(r.people)}</b><small>pers.</small></div><div class="info"><h3>${esc(r.name)}${+r.people>autoFor(r.date)&&autoFor(r.date)>0?' <span class="ctag">Gruppo</span>':''}${scR?` <em class="scm">${scTxt(scR)}</em>`:''}${r.stato==='attesa'?` <span class="wait">alternativa inviata${r.gesBy?' da '+esc(r.gesBy):''}</span>`:''}</h3>
+    return `<article class="bk" data-rid="${esc(r.id)}"><div class="pp"><b>${esc(r.people)}</b><small>pers.</small></div><div class="info"><h3>${esc(r.name)}${r.tk?' <span title="Ha la pagina di stato">📲</span>':''}${+r.people>autoFor(r.date)&&autoFor(r.date)>0?' <span class="ctag">Gruppo</span>':''}${scR?` <em class="scm">${scTxt(scR)}</em>`:''}${r.stato==='attesa'?` <span class="wait">alternativa inviata${r.gesBy?' da '+esc(r.gesBy):''}</span>`:''}</h3>
     <p class="meta">${esc(fmtLong(r.date))} · ${esc(r.time)} · ${esc(r.source||'Sito')} · ${esc(r.phone)}</p>
     <p class="meta">${a?`${AUTOTAV?`Tavolo libero: <span class="tbl">${esc(a.ids.join('+'))}</span>${a.tight?' · stretti':''}`:'<span class="tbl">C\'è posto</span>'}`:`<span class="nt">Pieno a quest'ora</span>${alt.length?' · liberi: '+alt.join(', '):''}`}</p>
     ${r.notes?`<p class="note">${esc(r.notes)}</p>`:''}</div>
-    <div class="acts"><button class="ok" data-r="ok0">Conferma</button><a class="ok" data-r="ok" href="${esc(waTo(r.phone,okMsg))}" target="_blank" rel="noopener">Conferma + WA</a><button data-r="edit">Modifica</button><a data-r="alt" href="${esc(waTo(r.phone,altMsg))}" target="_blank" rel="noopener">Proponi orario + WA</a><button data-r="no0">Rifiuta</button><a data-r="no" href="${esc(waTo(r.phone,noMsg))}" target="_blank" rel="noopener">Rifiuta + WA</a></div></article>`}).join('');
+    <div class="acts"><button class="ok" data-r="ok0">Conferma</button><a class="ok" data-r="ok" href="${esc(waTo(r.phone,okMsg))}" target="_blank" rel="noopener">Conferma + WA</a><button data-r="edit">Modifica</button>${r.tk?'<button data-r="alt0">Proponi orario</button>':''}<a data-r="alt" href="${esc(waTo(r.phone,altMsg))}" target="_blank" rel="noopener">Proponi orario + WA</a><button data-r="no0">Rifiuta</button><a data-r="no" href="${esc(waTo(r.phone,noMsg))}" target="_blank" rel="noopener">Rifiuta + WA</a></div></article>`}).join('');
 }
 async function confirmReq(r,data){
   const now=new Date().toISOString();
-  await db.collection('bookings').add(withLog(null,'Confermata (richiesta online)',{name:r.name,phone:r.phone,people:+r.people,date:r.date,time:r.time,tables:[],source:r.source||'Sito',status:'confermata',notes:scNotes(r),sconto:scTxt(scontoFor(r.date,r.time)),createdAt:now,createdBy:who(),updatedAt:now,...(data||{})}));
-  await db.doc('richieste/'+r.id).update({stato:'confermata',...sig('ges')});
+  await db.collection('bookings').add(withLog(null,'Confermata (richiesta online)',{name:r.name,phone:r.phone,people:+r.people,date:r.date,time:r.time,tables:[],source:r.source||'Sito',status:'confermata',notes:scNotes(r),sconto:scTxt(scontoFor(r.date,r.time)),createdAt:now,createdBy:who(),updatedAt:now,...(r.tk?{tk:r.tk}:{}),...(data||{})}));
+  await db.doc('richieste/'+r.id).update({stato:'confermata',...sig('ges')});stUp(r.tk,{s:'confermata'});
 }
 $('#req').addEventListener('click',async e=>{
   const b=e.target.closest('[data-r]');if(!b||!db)return;
@@ -1858,8 +1863,8 @@ $('#req').addEventListener('click',async e=>{
     if(k==='mv'||k==='mv0'||k==='cx'||k==='cx0'){const o=findOrig(r);if(!o)return toast('Prenotazione originale non trovata');if(k.startsWith('mv')){await applyMove(r,o,who());toast('Prenotazione spostata')}else{await applyCancel(r,o,who());toast('Prenotazione cancellata')}}
     else if(k==='ok'||k==='ok0'){await confirmReq(r);toast('Prenotazione confermata');}
     else if(k==='edit'){rEdit=r;openForm(null,{name:r.name,phone:r.phone,people:+r.people,date:r.date,time:r.time,notes:rNotes(r),source:SRC.includes(r.source)?r.source:'Sito',sconto:scTxt(scontoFor(r.date,r.time))});qEdit=null;rEdit=r}
-    else if(k==='alt'){await db.doc('richieste/'+r.id).update({stato:'attesa',...sig('ges')})}
-    else if(k==='no'||k==='no0'){await db.doc('richieste/'+r.id).update({stato:'rifiutata',...sig('ges')});toast('Richiesta rifiutata')}
+    else if(k==='alt'||k==='alt0'){await db.doc('richieste/'+r.id).update({stato:'attesa',...sig('ges')});stUp(r.tk,{s:'attesa',alt:freeTimes(r)});if(k==='alt0')toast(r.tk?'Orari proposti sulla pagina del cliente':'Questo cliente non ha la pagina di stato: usa WhatsApp')}
+    else if(k==='no'||k==='no0'){await db.doc('richieste/'+r.id).update({stato:'rifiutata',...sig('ges')});stUp(r.tk,{s:'rifiutata'});toast('Richiesta rifiutata')}
   }catch(err){toast(errMsg(err))}
 });
 
