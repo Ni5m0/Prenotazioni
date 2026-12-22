@@ -1,0 +1,9 @@
+{
+  "apiKey": "AIzaSyCfd1rpz7LcSaG4fAty5EMsNL1CYM7dnYs",
+  "projectId": "blackout-prenotazioni",
+  "email": "stampante@blackout.app",
+  "password": "SCRIVI_QUI_LA_PASSWORD",
+  "printer": "192.168.1.203",
+  "port": 9100,
+  "copie": 1
+}
