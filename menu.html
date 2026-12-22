@@ -88,6 +88,7 @@ main{max-width:760px;margin:0 auto;padding:0 12px}
     <a href="./" aria-label="Home"><img src="logo.png" alt="Black-Out"></a>
     <span class="sp"></span>
     <a class="bk" id="bookBtn" href="./" data-t="bookS"></a>
+    <a class="bk" id="ordBtn" href="ordina.html" hidden style="background:var(--gold);color:#14110b">🛵 ORDINA</a>
     <a class="ib" id="revBtn" href="recensione.html" aria-label="Recensione" style="text-decoration:none">⭐</a>
     <button class="ib" id="favBtn" aria-label="La mia lista">❤<b id="favN" hidden>0</b></button>
     <button class="ib" id="lngBtn" aria-label="Lingua">🌐 <span id="lngCode">IT</span></button>
@@ -225,6 +226,7 @@ let gT;function saveGusti(){if(!cKey)return;clearTimeout(gT);gT=setTimeout(async
 (async()=>{try{const c=localStorage.getItem('bo_menu');if(c){M=JSON.parse(c);render()}}catch(_){}
   let got=null;try{await db();const s=await F.getDoc(F.doc(fs,'pubblico/menu'));if(s.exists())got=s.data()}catch(_){}
   if(!got){try{got=await (await fetch('menu-dati.json',{cache:'no-cache'})).json()}catch(_){}}
+  try{const o=await F.getDoc(F.doc(fs,'pubblico/ordini'));if(o.exists()){const c=o.data();if(c.cons||c.asp){$('#ordBtn').hidden=false;$('#bookBtn').hidden=true}}}catch(_){}
   if(got&&got.cats){M=got;try{localStorage.setItem('bo_menu',JSON.stringify(M))}catch(_){}render()}else if(!M)$('#ld').textContent='Menù non disponibile, riprova.';
   try{if(!sessionStorage.getItem('bo_v')){sessionStorage.setItem('bo_v',1);stat('v');stat('l.'+L)}}catch(_){stat('v')}})();
 </script>
