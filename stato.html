@@ -29,6 +29,7 @@ h1{font-size:27px;line-height:1.12;margin:12px 0 6px;font-stretch:88%}
 .pill{display:inline-block;padding:5px 12px;border-radius:99px;font-size:14px;font-weight:700;letter-spacing:.03em}
 .p-ok{background:#1f3b26;color:#7ee39a}.p-wait{background:#3a3220;color:#f0c76a}.p-no{background:#3d1f1f;color:#ff8b8b}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:14px;border:0;background:var(--gold);color:#111;font:inherit;font-weight:800;font-size:17px;text-decoration:none;margin-top:10px}
+.calalt{display:block;text-align:center;color:#a79e8b;font-size:14px;margin:8px 0 14px;text-decoration:underline}
 .btn.g{background:#26231d;color:var(--ink);border:1px solid var(--line)}
 .btn.wa{background:#25d366;color:#08130b}
 .alt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
@@ -67,10 +68,14 @@ function renderMy(){const o=L.filter(x=>x.tk!==id||!id);if(!L.length||(id&&!o.le
   $('#myL').innerHTML=L.map(x=>`<a href="stato.html?id=${esc(x.tk)}" class="${x.tk===id?'cur':''}"><span><b>${esc(fd(x.date))}</b><br><small>${esc(x.time)} · ${esc(x.people)} pers.</small></span><span>›</span></a>`).join('')}
 renderMy();
 
-function ics(d){const t=d.time.replace(':',''),dt=d.date.replace(/-/g,'');const[h,m]=d.time.split(':').map(Number);const e=new Date(2000,0,1,h+2,m),et=String(e.getHours()).padStart(2,'0')+String(e.getMinutes()).padStart(2,'0');
-  const ed=e.getDate()>1?(x=>{x.setDate(x.getDate()+1);return `${x.getFullYear()}${String(x.getMonth()+1).padStart(2,'0')}${String(x.getDate()).padStart(2,'0')}`})(pd(d.date)):dt;
-  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Black-Out//IT','BEGIN:VEVENT','UID:'+id+'@blackoutpub.it',`DTSTART:${dt}T${t}00`,`DTEND:${ed}T${et}00`,`SUMMARY:Black-Out · tavolo per ${d.people}`,'LOCATION:Black-Out\\, Casamassima','END:VEVENT','END:VCALENDAR'].join('\r\n');
+const ADDR='Black-Out, Via Dante Alighieri 1H, 70010 Casamassima BA';
+function calT(d){const[h,m]=d.time.split(':').map(Number);const a=pd(d.date);a.setHours(h,m,0,0);const b=new Date(a.getTime()+2*3600e3);const f=x=>`${x.getFullYear()}${String(x.getMonth()+1).padStart(2,'0')}${String(x.getDate()).padStart(2,'0')}T${String(x.getHours()).padStart(2,'0')}${String(x.getMinutes()).padStart(2,'0')}00`;return[f(a),f(b)]}
+function calTxt(d){return `Tavolo per ${d.people} al Black-Out.${d.n?' A nome di '+d.n+'.':''} Per spostare o annullare: ${location.href}`}
+function ics(d){const[a,b]=calT(d);const esc2=x=>String(x).replace(/[\\,;]/g,m=>'\\'+m);
+  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Black-Out//IT','BEGIN:VEVENT','UID:'+id+'@blackoutpub.it','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',`DTSTART:${a}`,`DTEND:${b}`,`SUMMARY:${esc2('Black-Out · tavolo per '+d.people)}`,`LOCATION:${esc2(ADDR)}`,`DESCRIPTION:${esc2(calTxt(d))}`,'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:Stasera al Black-Out','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   return URL.createObjectURL(new Blob([txt],{type:'text/calendar'}))}
+function gcal(d){const[a,b]=calT(d);return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Black-Out · tavolo per '+d.people)+'&dates='+a+'/'+b+'&ctz=Europe/Rome&location='+encodeURIComponent(ADDR)+'&details='+encodeURIComponent(calTxt(d))}
+const IOS=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&('ontouchend' in document||/iPhone|iPad|iPod/.test(navigator.userAgent));
 
 function render(d){
   const past=d.date<today,wa=t=>WA_NUM?`<a class="btn wa" href="https://wa.me/${WA_NUM}?text=${encodeURIComponent(t)}" rel="noopener">Scrivici su WhatsApp</a>`:'';
@@ -78,7 +83,7 @@ function render(d){
   const mod=!past?`<a class="btn g" href="prenota.html?sposta=${esc(id)}">Sposta o annulla</a>`:'';
   const s=d.s==='nuova'&&d.auto?'confermata':d.s;let h='';
   if(s==='confermata')h=`<div class="ic">✅</div><span class="pill p-ok">CONFERMATA</span><h1>${past?'Grazie della visita!':'Ti aspettiamo!'}</h1>${det}
-    ${past?'<a class="btn" href="recensione.html">Lascia una recensione</a>':`<a class="btn" id="cal" download="black-out.ics">Aggiungi al calendario</a><a class="btn g" href="${MAPS}" rel="noopener">Come arrivare</a><a class="btn g" href="menu">Guarda il menù</a>${mod}`}`;
+    ${past?'<a class="btn" href="recensione.html">Lascia una recensione</a>':`<a class="btn" id="cal">📅 Aggiungi al calendario</a><a class="calalt" id="cal2"></a><a class="btn g" href="${MAPS}" rel="noopener">Come arrivare</a><a class="btn g" href="menu">Guarda il menù</a>${mod}`}`;
   else if(s==='nuova')h=`<div class="ic">⏳</div><span class="pill p-wait">IN ATTESA DI CONFERMA</span><h1>Abbiamo ricevuto la richiesta</h1><p class="sub">Appena confermiamo, lo vedi qui: non serve fare altro.</p>${det}<a class="btn g" href="menu">Intanto guarda il menù</a>${mod}`;
   else if(s==='attesa')h=`<div class="ic">🕒</div><span class="pill p-wait">ORARIO PIENO</span><h1>Alle ${esc(d.time)} siamo al completo</h1>${Array.isArray(d.alt)&&d.alt.length?`<p class="sub">Per ${esc(fd(d.date))} abbiamo posto alle:</p><div class="alt">${d.alt.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:'<p class="sub">Prova un altro giorno o orario.</p>'}
     <a class="btn" href="prenota.html">Prenota un altro orario</a>${wa(`Ciao Black-Out, per ${fd(d.date)} va bene alle `+(d.alt&&d.alt[0]||'')+'?')}`;
@@ -87,7 +92,7 @@ function render(d){
   else if(s==='spostata')h=`<div class="ic">↪</div><span class="pill p-wait">SPOSTATA</span><h1>Prenotazione spostata</h1>${d.nd?`<div class="det">Ora: ${esc(fd(d.nd))} · ${esc(d.nt||'')}</div>`:''}<p class="sub">Trovi la nuova prenotazione qui sotto.</p>`;
   else h=`<div class="ic">ℹ️</div><h1>Prenotazione</h1>${det}`;
   $('#card').innerHTML=h+(s==='nuova'||s==='confermata'&&!past?'<p class="live"><i></i>Aggiornata in tempo reale</p>':'');
-  const c=$('#cal');if(c)c.href=ics(d);
+  const c=$('#cal');if(c){const g=gcal(d),f=ics(d),c2=$('#cal2');if(IOS){c.href=f;c.download='black-out.ics';c2.href=g;c2.textContent='Usi Google Calendar? Aggiungilo lì';c2.target='_blank'}else{c.href=g;c.target='_blank';c.rel='noopener';c2.href=f;c2.download='black-out.ics';c2.textContent='Altro calendario (file .ics)'}}
   document.title=(s==='confermata'?'✅ ':s==='nuova'?'⏳ ':'')+'La tua prenotazione · Black-Out';
 }
 function none(){$('#card').innerHTML=`<div class="ic">🔎</div><h1>${id?'Prenotazione non trovata':'Le tue prenotazioni'}</h1><p class="sub">${id?'Il link potrebbe essere incompleto.':L.length?'Scegli una prenotazione qui sotto.':'Da questo telefono non risultano prenotazioni.'}</p><a class="btn" href="prenota.html">Prenota un tavolo</a>`}
