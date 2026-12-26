@@ -86,6 +86,26 @@ select{display:block;width:100%;margin-top:6px;min-height:54px;border-radius:12p
 input[type=date]{color-scheme:dark}
 @media(max-width:380px){.pill button{font-size:14px}.day{font-size:17px}.tile{font-size:19px}}
 </style>
+<style>
+#ckb{position:fixed;left:8px;right:8px;bottom:8px;z-index:50;max-width:540px;margin:0 auto;background:#1d1a15f2;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;display:flex;align-items:center;gap:8px;font-size:12.5px;line-height:1.25;color:var(--mute)}
+#ckb span{flex:1}
+#ckb button{min-height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--tile);color:var(--ink);font:inherit;font-weight:700}
+#ckb button.y{background:var(--gold);color:#0b0a08;border-color:var(--gold)}
+</style>
+<script>
+/* Meta Pixel: parte solo se il cliente accetta (consenso). Sostituire PIXEL_ID prima della pubblicazione. */
+window.BO_PIXEL='2143664376076914';
+function boLoadPixel(){if(window.fbq||!/^\d{8,20}$/.test(window.BO_PIXEL))return;
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init',window.BO_PIXEL);fbq('track','PageView')}
+try{if(localStorage.getItem('bo_ck')==='y')boLoadPixel()}catch(_){}
+function boConsent(){try{if(localStorage.getItem('bo_ck'))return}catch(_){return}
+var d=document.createElement('div');d.id='ckb';d.innerHTML='<span>Cookie Meta solo per misurare gli annunci.</span><button type="button" id="ckn">No</button><button type="button" class="y" id="cky">Ok</button>';
+document.body.appendChild(d);
+function set(v){try{localStorage.setItem('bo_ck',v)}catch(_){}d.remove();if(v==='y')boLoadPixel()}
+document.getElementById('cky').onclick=function(){set('y')};document.getElementById('ckn').onclick=function(){set('n')}}
+addEventListener('load',function(){setTimeout(boConsent,2500)});
+</script>
 </head>
 <body>
 <main>
@@ -273,6 +293,7 @@ $('#f').addEventListener('submit',async e=>{
     let tk='';if(mode!=='wa'){tk=Array.from(crypto.getRandomValues(new Uint8Array(15)),x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');
       try{await F.setDoc(F.doc(fs,'stato/'+tk),{s:'nuova',n:name.split(' ')[0].slice(0,30),date,time,people,auto,mv:!!moving,at:F.serverTimestamp()})}catch(_){tk=''}}
     await F.addDoc(F.collection(fs,'richieste'),{name,phone,people,date,time,notes:sNotes,source:moving?'Spostamento':mode==='wa'?'WhatsApp':src,stato:'nuova',auto,createdAt:F.serverTimestamp(),...(tk?{tk}:{}),...(moving&&mvTk?{otk:mvTk}:{})});
+    if(!moving&&window.fbq){try{fbq('track','Lead',{content_name:'prenotazione',content_category:mode==='wa'?'whatsapp':auto?'online_confermata':'richiesta',num_items:people})}catch(_){}}
     if(tk){try{const L=JSON.parse(localStorage.getItem('bo_my')||'[]').filter(x=>x&&x.tk!==tk);L.unshift({tk,date,time,people,name,phone});localStorage.setItem('bo_my',JSON.stringify(L.slice(0,10)))}catch(_){}
       $('#stLink').href='stato.html?id='+tk;$('#myLink').hidden=false}
     $('#stLink').hidden=!tk;$('#stTip').hidden=!tk;
