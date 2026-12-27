@@ -41,6 +41,7 @@ h1{font-size:26px;line-height:1.12;margin:18px 0 14px;font-stretch:88%}
 .cal-h b{font-size:22px;font-stretch:90%;text-transform:capitalize}
 .cal-h button{width:44px;height:44px;border:0;background:transparent;color:var(--ink);font-size:24px}
 .cal-h button:disabled{opacity:.25}
+.qk{display:flex;gap:8px;overflow-x:auto;margin:6px 0 2px;padding:4px 2px 8px}.qk:empty{display:none}.qk button{flex:0 0 auto;border:2px solid var(--gold);background:#3b3221;color:var(--ink);border-radius:12px;padding:8px 14px;font:inherit;font-size:16px;font-weight:700;position:relative;text-align:center;line-height:1.15}.qk button small{display:block;font-size:11px;font-weight:600;color:#c9bd9f;text-transform:capitalize}.qk button em{position:absolute;top:-8px;right:-4px;font-style:normal;font-size:10px;font-weight:800;background:#2fbf71;color:#06210f;border-radius:7px;padding:1px 5px}
 .grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
 .dow{text-align:center;color:var(--mute);font-weight:600;font-size:15px;padding:6px 0}
 .day{aspect-ratio:1/1.05;border-radius:10px;border:2px solid transparent;background:var(--tile2);color:var(--ink);font:inherit;font-size:20px;font-weight:700;font-stretch:85%;padding:0}
@@ -121,6 +122,7 @@ addEventListener('load',function(){setTimeout(boConsent,2500)});
       <button data-go="3" id="pF">Dati</button>
     </nav>
     <section id="s0">
+      <div class="qk" id="quick" aria-label="Prossimi giorni disponibili"></div>
       <div class="cal-h"><button id="mPrev" aria-label="Mese precedente">‹</button><b id="mName"></b><button id="mNext" aria-label="Mese successivo">›</button></div>
       <div class="grid7" id="dows"></div>
       <div class="grid7" id="days" style="margin-top:6px"></div>
@@ -222,12 +224,16 @@ const dayOk=d=>d>=today&&d<=max&&timesFor(d).length>0;
 
 function renderCal(){
   $('#mName').textContent=MM[month.getMonth()]+' '+month.getFullYear();
-  const lead=(month.getDay()+6)%7,dim=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+  const dim=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+  let first=1;if(month.getFullYear()===now.getFullYear()&&month.getMonth()===now.getMonth()){const t=new Date(now.getFullYear(),now.getMonth(),now.getDate());first=t.getDate()}
+  const lead=(new Date(month.getFullYear(),month.getMonth(),first).getDay()+6)%7;
   let h='';for(let i=0;i<lead;i++)h+='<button class="day out" disabled tabindex="-1"></button>';
-  for(let n=1;n<=dim;n++){const d=iso(new Date(month.getFullYear(),month.getMonth(),n)),ok=dayOk(d),st=dayState(d);
+  for(let n=first;n<=dim;n++){const d=iso(new Date(month.getFullYear(),month.getMonth(),n)),ok=dayOk(d),st=dayState(d);
     const dsc=ok?Math.max(0,...timesFor(d).map(t=>scontoFor(d,t))):0;
     h+=`<button class="day${d===date?' sel':''}" data-d="${d}" ${ok?'':'disabled'} aria-label="${GG[pd(d).getDay()]} ${n} ${MM[month.getMonth()]}${ok?'':', non disponibile'}">${n}${d>=today&&d<=max&&st.closed?'<small>chiuso</small>':''}${dsc?`<em>-${dsc}%</em>`:''}</button>`}
   $('#days').innerHTML=h;
+  {const q=[];for(let k=0;k<=60&&q.length<4;k++){const x=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k),d=iso(x);if(dayOk(d))q.push(d)}
+   $('#quick').innerHTML=q.map(d=>{const x=pd(d),dsc=Math.max(0,...timesFor(d).map(t=>scontoFor(d,t)));return `<button type="button" data-d="${d}"><small>${d===today?'oggi':GG[x.getDay()].slice(0,3)}</small>${x.getDate()} ${MM[x.getMonth()].slice(0,3)}${dsc?`<em>-${dsc}%</em>`:''}</button>`}).join('')}
   $('#mPrev').disabled=month<=new Date(now.getFullYear(),now.getMonth(),1);
   $('#mNext').disabled=new Date(month.getFullYear(),month.getMonth()+1,1)>maxD;
 }
@@ -249,6 +255,7 @@ function go(s){
   scrollTo({top:0});
 }
 $('#dows').innerHTML=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map(x=>`<div class="dow">${x}</div>`).join('');
+$('#quick').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;if(b.dataset.d!==date){date=b.dataset.d;if(!timesFor(date).includes(time))time=''}go(1)});
 $('#days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;if(b.dataset.d!==date){date=b.dataset.d;if(!timesFor(date).includes(time))time=''}go(1)});
 $('#times').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){time=b.dataset.t;go(2)}});
 $('#ppl').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){people=+b.dataset.p;go(3)}});
