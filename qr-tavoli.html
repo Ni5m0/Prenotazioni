@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>QR tavoli · Black-Out</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#fff;color:#111}
+.np{position:sticky;top:0;background:#111;color:#f5efe3;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:2}
+.np button,.np a{min-height:44px;border-radius:10px;border:0;padding:0 16px;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.np .p{background:#c6994a;color:#111}.np .s{background:#2a2620;color:#f5efe3}
+.np small{opacity:.8;flex-basis:100%}
+.g{display:grid;grid-template-columns:repeat(3,1fr)}
+.c{border:1px dashed #bbb;padding:14px 8px;text-align:center;page-break-inside:avoid;break-inside:avoid;height:92mm;box-sizing:border-box}
+.c h2{margin:4px 0;font-size:30px}.c p{margin:4px 0;font-size:13px}
+.q{display:flex;justify-content:center;margin:6px 0}.q img,.q canvas{width:46mm!important;height:46mm!important}
+.err{padding:20px;font-size:17px}
+@media (max-width:700px){.g{grid-template-columns:repeat(2,1fr)}}
+@media print{.np{display:none}.g{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="np"><button class="p" onclick="print()">🖨 Stampa</button><a class="s" href="gestionaleinterno">← Torna al gestionale</a><small>Ritaglia e metti un QR per tavolo. Da telefono: Stampa › "Salva come PDF" e lo stampi da dove vuoi.</small></div>
+<div class="g" id="g"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+  var g=document.getElementById('g'),L;
+  try{L=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))))}catch(e){L=null}
+  if(!L||!L.t||!L.t.length){g.outerHTML='<p class="err">Nessun tavolo da stampare. Torna al gestionale e premi di nuovo "Genera e stampa QR".</p>';return}
+  var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  g.innerHTML=L.t.map(function(x,i){return '<div class="c"><p><b>BLACK-OUT</b></p><h2>Tavolo '+esc(x[1])+'</h2><div class="q" id="q'+i+'"></div><p>Inquadra e ordina dal telefono</p></div>'}).join('');
+  if(typeof QRCode==='undefined'){g.insertAdjacentHTML('beforebegin','<p class="err">QR non caricati: controlla la connessione e ricarica la pagina.</p>');return}
+  L.t.forEach(function(x,i){new QRCode(document.getElementById('q'+i),{text:L.b+'?t='+x[0]+'&n='+encodeURIComponent(x[1]),width:220,height:220,correctLevel:QRCode.CorrectLevel.M})});
+})();
+</script>
+</body>
+</html>

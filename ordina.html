@@ -32,6 +32,7 @@ main{max-width:760px;margin:0 auto;padding:0 12px}
 .modes button{min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--tile);text-align:left;padding:10px 14px;cursor:pointer}
 .modes button b{display:block;font-size:17px}
 .modes button small{color:var(--mute);font-size:13px}
+.modes a.dlv{display:block;min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--tile);padding:10px 14px;text-decoration:none;color:inherit;box-sizing:border-box}.modes a.dlv b{display:block;font-size:17px}.modes a.dlv small{color:var(--mute);font-size:13px}
 .modes button.on{border-color:var(--gold);background:#231d12}
 .info{border:1px solid var(--line);background:var(--tile);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:14.5px;color:#d8ceb9}
 .info b{color:var(--ink)}
@@ -170,7 +171,7 @@ let fs,F;async function db(){if(fs)return fs;const {initializeApp}=await import(
 const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(_){return null}};
 const DEV=ls('bo_dev')||(()=>{const d=rnd(8);ls('bo_dev',d);return d})();
-let M=null,CFG={cons:false,asp:false,tav:false,min:15,fee:2,da:'19:00',a:'00:00',zone:['Casamassima','Barialto'],dom:{}},CAL={chiusoSett:[1]};
+let M=null,CFG={cons:false,asp:false,tav:false,min:15,fee:2,da:'19:00',a:'00:00',zone:['Casamassima','Barialto'],dom:{}},CAL={chiusoSett:[1],giorni:{}};
 let mode=TK?'tav':(ls('bo_omode')||'cons'),cart=[],shared={items:{},v:0},sharedOk=false,me=ls('bo_me')||'';
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
 function sheet(id,on){const s=$(id);s.hidden=!on;document.body.style.overflow=document.querySelector('.sheet:not([hidden])')?'hidden':'';if(on)history.pushState({s:id},'')}
@@ -183,7 +184,7 @@ const hm=v=>{v=((v%1440)+1440)%1440;return String(Math.floor(v/60)).padStart(2,'
 function svc(){const d=new Date();let nm=d.getHours()*60+d.getMinutes();const sd=new Date(d);if(d.getHours()<5){nm+=1440;sd.setDate(sd.getDate()-1)}
   const da=toMin(CFG.da),a0=toMin(CFG.a),a=a0<=da?a0+1440:a0;
   const date=`${sd.getFullYear()}-${String(sd.getMonth()+1).padStart(2,'0')}-${String(sd.getDate()).padStart(2,'0')}`;
-  const closedDay=(CAL.chiusoSett||[]).includes(sd.getDay());
+  const gg=(CAL.giorni||{})[date],closedDay=gg&&gg.chiuso!==undefined?!!gg.chiuso:(CAL.chiusoSett||[]).includes(sd.getDay());
   const start=Math.max(da,Math.ceil((nm+30)/15)*15),slots=[];for(let v=Math.ceil(start/15)*15;v<=a;v+=15)slots.push(hm(v));
   return{nm,da,a,date,closedDay,dow:sd.getDay(),over:nm>a-15,asap:nm>=da&&nm<=a-30,before:nm<da,slots}}
 
@@ -206,7 +207,7 @@ function renderHead(){const A=modeAvail(),S=svc();let h='';
   if(!A[mode])mode=A.cons?'cons':'asp';
   if(S.closedDay)return $('#head').innerHTML=`<div class="info warn"><b>Oggi siamo chiusi.</b><br>Gli ordini riaprono il prossimo giorno di apertura.</div>`,false;
   if(S.over)return $('#head').innerHTML=`<div class="info warn"><b>Per stasera gli ordini sono chiusi.</b><br>Puoi ordinare dalle prossime ore: consegne dalle ${esc(CFG.da)} a ${CFG.a==='00:00'?'mezzanotte':esc(CFG.a)}.</div>`,false;
-  h+=`<div class="modes">${A.cons?`<button data-m="cons" class="${mode==='cons'?'on':''}"><b>🛵 Consegna</b><small>${eur(CFG.fee)} · ${esc((CFG.zone||[]).join(' e '))}</small></button>`:''}${A.asp?`<button data-m="asp" class="${mode==='asp'?'on':''}"><b>🛍 Asporto</b><small>Ritiri al locale · gratis</small></button>`:''}</div>`;
+  h+=`<div class="modes">${A.cons?`<button data-m="cons" class="${mode==='cons'?'on':''}"><b>🛵 Consegna</b><small>${eur(CFG.fee)} · ${esc((CFG.zone||[]).join(' e '))}</small></button>`:`<a class="dlv" href="https://deliveroo.it/menu/bari/share/barcollo-20?utm_campaign=organic&amp;utm_medium=referrer&amp;utm_source=blackoutpub" target="_blank" rel="noopener"><b>🛵 Consegna a domicilio</b><small>su Deliveroo ↗</small></a>`}${A.asp?`<button data-m="asp" class="${mode==='asp'?'on':''}"><b>🛍 Asporto</b><small>Ritiri al locale · gratis</small></button>`:''}</div>`;
   h+=`<div class="info">${S.before?`Ordina ora per stasera: ${mode==='cons'?'consegne':'ritiri'} dalle <b>${esc(CFG.da)}</b> a <b>${CFG.a==='00:00'?'mezzanotte':esc(CFG.a)}</b>.`:`${mode==='cons'?'Consegna':'Ritiro'} ${S.asap?'<b>il prima possibile</b> o all\'orario che scegli':'all\'orario che scegli'}, fino a ${CFG.a==='00:00'?'mezzanotte':esc(CFG.a)}.`}${mode==='cons'&&+CFG.min?` Ordine minimo <b>${eur(CFG.min)}</b>.`:''}${mode==='cons'?' Paghi alla consegna con <b>POS o contanti</b>.':''}</div>`;
   $('#head').innerHTML=h;return true}
 function renderList(){const ok=renderHead();if(!ok||!M){$('#list').innerHTML='';$('#chips').innerHTML='';dock();return}
@@ -404,7 +405,7 @@ function welcome(){if(mode!=='tav'||welDone||!M||!CFG.tav||OID)return;welDone=1;
   try{const c=ls('bo_menu');if(c)M=JSON.parse(c)}catch(_){}
   try{await db();
     F.onSnapshot(F.doc(fs,'pubblico/ordini'),s=>{if(s.exists())CFG={...CFG,...s.data()};renderList();welcome()},()=>{});
-    F.getDoc(F.doc(fs,'pubblico/calendario')).then(s=>{if(s.exists()&&Array.isArray(s.data().chiusoSett))CAL.chiusoSett=s.data().chiusoSett.map(Number);renderList()}).catch(()=>{});
+    F.getDoc(F.doc(fs,'pubblico/calendario')).then(s=>{if(s.exists()){const d=s.data();if(Array.isArray(d.chiusoSett))CAL.chiusoSett=d.chiusoSett.map(Number);if(d.giorni&&typeof d.giorni==='object')CAL.giorni=d.giorni}renderList()}).catch(()=>{});
     const s=await F.getDoc(F.doc(fs,'pubblico/menu'));if(s.exists()&&s.data().cats)M=s.data()}catch(_){}
   if(!M){try{M=await (await fetch('menu-dati.json',{cache:'no-cache'})).json()}catch(_){}}
   if(!M){$('#head').innerHTML='<p class="empty">Menù non disponibile, riprova.</p>';return}
