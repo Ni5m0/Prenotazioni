@@ -375,7 +375,7 @@ body{padding-bottom:96px}
 
 #ordBdg{position:absolute;top:-5px;right:-5px;background:#e5484d;color:#fff;border-radius:10px;font-size:11px;padding:1px 5px;font-style:normal}
 #ordV{padding-bottom:30px}#ordV h2{font-size:22px;margin:14px 0 8px}
-.og{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.og{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
 .og button{min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-weight:700;text-align:left;padding:8px 12px}
 .og button small{display:block;font-weight:500;color:var(--mute);font-size:12.5px}
 .og button.on{border-color:var(--ok);background:light-dark(#e6f6ec,#11261a)}
@@ -2006,7 +2006,7 @@ function renderOrd(){const V=$('#ordV'),own=isOwner();if(!db){V.innerHTML='<p cl
   const tot=ORD.filter(o=>o.s!=='annullato').reduce((s,o)=>s+(+o.tot||0),0);
   const pr=PRST&&PRST.ping?Math.round((Date.now()-Date.parse(PRST.ping))/60000):null;
   V.innerHTML=`<div class="mvh"><h2>Ordini di stasera</h2></div>
-  <div class="og"><button data-otg="cons" class="${OCFG.cons?'on':''}">🛵 Consegne<small>${OCFG.cons?'Attive · rider disponibile':'Spente'}</small></button><button data-otg="asp" class="${OCFG.asp?'on':''}">🛍 Asporto<small>${OCFG.asp?'Attivo':'Spento'}</small></button><button data-otg="tav" class="${OCFG.tav?'on':''}">🍽 Dal tavolo<small>${OCFG.tav?'Attivo':'Spento'}</small></button></div>
+  <div class="og"><button data-otg="cons" class="${OCFG.cons?'on':''}">🛵 Consegne<small>${OCFG.cons?'Attive · rider disponibile':'Spente'}</small></button><button data-otg="asp" class="${OCFG.asp?'on':''}">🛍 Asporto<small>${OCFG.asp?'Attivo':'Spento'}</small></button><button data-otg="tav" class="${OCFG.tav?'on':''}">🍽 Dal tavolo<small>${OCFG.tav?'Attivo':'Spento'}</small></button><button data-otg="dlv" class="${OCFG.dlv?'on':''}">🛵 Deliveroo<small>${OCFG.dlv?'Tasto visibile sul sito':'Tasto nascosto'}</small></button></div>
   <p class="prst">Stampante comande: ${pr===null?'<b class="no">mai collegata</b>':pr<=2?'<b class="ok">collegata ✓</b>':`<b class="no">nessun segnale da ${pr<120?pr+' min':Math.round(pr/60)+' ore'}</b>`}${PRST&&PRST.err?' · ultimo errore: '+esc(PRST.err):''}</p>
   ${own?`<div class="oset"><label>Minimo €<input id="oMin" inputmode="decimal" value="${esc(OCFG.min)}"></label><label>Consegna €<input id="oFee" inputmode="decimal" value="${esc(OCFG.fee)}"></label><label>Dalle<input id="oDa" type="time" value="${esc(OCFG.da)}" style="width:110px"></label><label>alle<input id="oA" type="time" value="${esc(OCFG.a)}" style="width:110px"></label><button class="btn mini" id="oSave">Salva</button></div>`:''}
   ${CALLS.length?`<div class="ocard nuova" style="border-color:#e5484d"><h3>🔔 Chiamate dai tavoli</h3>${CALLS.map(c=>`<div class="ac" style="align-items:center;justify-content:space-between"><span><b>Tavolo ${esc(c.tav)}</b> · ${c.mot==='conto'?'🧾 Il conto'+(c.pag?' ('+esc(c.pag)+')':''):'🙋 Cameriere'} · ${esc(c.atS.slice(11,16))}</span><button class="btn pri" data-cfatto="${esc(c.id)}">✓ Fatto</button></div>`).join('')}</div>`:''}
@@ -2032,7 +2032,7 @@ function oCard(o){const nx=(O_NEXT[o.tipo]||[]).find(x=>x[0]===o.s),it=(o.items|
   <div class="ac">${nx?`<button class="btn pri" data-ost="${nx[1]}">${esc(nx[2])}</button>`:''}<button class="btn" data-opr="1">🖨 Ristampa</button>${o.s!=='annullato'&&o.s!=='fatto'?'<button class="btn" data-oan="1">Annulla</button>':''}</div></article>`}
 $('#ordBtn').addEventListener('click',()=>{tab='ord';render();scrollTo({top:0})});
 $('#ordV').addEventListener('click',async e=>{const t=e.target;
-  const g=t.closest('[data-otg]');if(g){const k=g.dataset.otg;try{await db.doc('pubblico/ordini').set({...OCFG,[k]:!OCFG[k],agg:nowIso(),by:who()});toast((k==='cons'?'Consegne':k==='asp'?'Asporto':'Ordini dal tavolo')+(!OCFG[k]?' attivi':' spenti'))}catch(x){toast(errMsg(x))}return}
+  const g=t.closest('[data-otg]');if(g){const k=g.dataset.otg,nv=!OCFG[k];try{await db.doc('pubblico/ordini').set({...OCFG,[k]:nv,agg:nowIso(),by:who()});toast(k==='dlv'?(nv?'Tasto Deliveroo visibile':'Tasto Deliveroo nascosto'):(k==='cons'?'Consegne':k==='asp'?'Asporto':'Ordini dal tavolo')+(nv?' attivi':' spenti'))}catch(x){toast(errMsg(x))}return}
   const f=t.closest('[data-of]');if(f){oFlt=f.dataset.of;renderOrd();return}
   const cf=t.closest('[data-cfatto]');if(cf){try{await db.doc('chiamate/'+cf.dataset.cfatto).update({s:'fatto',sBy:who(),sAt:nowIso()})}catch(x){toast(errMsg(x))}return}
   if(t.id==='oSave'){const n=v=>Math.max(0,+String(v).replace(',','.')||0);try{await db.doc('pubblico/ordini').set({...OCFG,min:n($('#oMin').value),fee:n($('#oFee').value),da:$('#oDa').value||'19:00',a:$('#oA').value||'00:00',agg:nowIso(),by:who()});toast('Impostazioni ordini salvate')}catch(x){toast(errMsg(x))}return}
