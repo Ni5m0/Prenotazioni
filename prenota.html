@@ -144,6 +144,7 @@ addEventListener('load',function(){setTimeout(boConsent,2500)});
         <label>Nome e cognome<input id="name" name="name" autocomplete="name" required maxlength="50"></label>
         <label>Cellulare (WhatsApp)<input id="phone" name="tel" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="es. 333 1234567"></label>
         <label>Richiesta speciale (facoltativa)<textarea id="notes" maxlength="250" placeholder="Allergie, seggiolone, compleanno…"></textarea></label>
+        <label>Codice promo (facoltativo)<input id="promo" name="promo" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="es. GIRO" style="text-transform:uppercase"><small style="display:block;color:#a79e8b;margin-top:6px;font-weight:400">Vale per tavoli da 4 persone in su, sabato 2 e domenica 3 gennaio.</small></label>
         <label class="hp" aria-hidden="true">Lascia vuoto<input id="web" tabindex="-1" autocomplete="off"></label>
         <fieldset class="mode"><legend>Come vuoi prenotare?</legend>
           <label class="opt"><input type="radio" name="mode" value="online" checked><span><b id="mOnT">Conferma online</b><small id="mOnS">Il tavolo è confermato subito.</small></span></label>
@@ -283,6 +284,10 @@ db().then(async()=>{const s=await F.getDoc(F.doc(fs,'pubblico/calendario'));if(s
   try{const o=await F.getDoc(F.doc(fs,'pubblico/occupazione'));if(o.exists()&&o.data().d)occ=o.data().d;if(o.exists()&&o.data().c)occC=o.data().c}catch(_){}
   if(step===0)renderCal();if(step===1)renderTimes();if(step===2)renderPpl();if(step===3)renderMode();mvTimes()}).catch(()=>{});
 
+const PROMOS={GIRO:{until:'2027-01-01T23:59:00+01:00',from:'2027-01-02',to:'2027-01-03',min:4,msg:'Drink omaggio a ogni persona che ordina Blackout, Mucca Pazza o CarBUNara (panino o menù), con un antipasto da dividere ogni 2 persone. Non valido con i menù Beer & Game'}};
+const promoQ=(new URLSearchParams(location.search).get('codice')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
+if(promoQ&&$('#promo'))$('#promo').value=promoQ;
+function promoCheck(code,date,people){if(!code)return{ok:true,p:null};const p=PROMOS[code];if(!p)return{ok:false,e:'Codice promo non valido.'};if(Date.now()>Date.parse(p.until))return{ok:false,e:'Questo codice promo è scaduto.'};if(date<p.from||date>p.to)return{ok:false,e:'Il codice vale solo per sabato 2 e domenica 3 gennaio.'};if(people<p.min)return{ok:false,e:'Il codice vale per tavoli da '+p.min+' persone in su.'};return{ok:true,p}}
 $('#f').addEventListener('submit',async e=>{
   e.preventDefault();const err=$('#err');err.textContent='';
   const name=$('#name').value.trim().replace(/\s+/g,' '),phone=$('#phone').value.trim(),notes=$('#notes').value.trim();
@@ -292,25 +297,28 @@ $('#f').addEventListener('submit',async e=>{
   if(name.length<2)return err.textContent='Scrivi il tuo nome.';
   if(phone.replace(/\D/g,'').length<8)return err.textContent='Scrivi un numero di cellulare valido.';
 
+  const code=($('#promo').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');let pc=promoCheck(code,date,people),promoNo='';
+  if(!pc.ok){promoNo=pc.e;pc={ok:true,p:null}}
   const auto=mode==='online'&&canAuto();
   const b=$('#send');b.disabled=true;b.textContent='INVIO…';
   try{
     await db();
-    const sNotes=moving?('DA:'+moving.date+(moving.time?' '+moving.time:'')+' '+notes).trim().slice(0,250):notes;
+    const sNotes0=moving?('DA:'+moving.date+(moving.time?' '+moving.time:'')+' '+notes).trim().slice(0,250):notes;
+    const sNotes=pc.p?('[PROMO '+code+'] '+sNotes0).trim().slice(0,250):sNotes0;
     let tk='';if(mode!=='wa'){tk=Array.from(crypto.getRandomValues(new Uint8Array(15)),x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');
       try{await F.setDoc(F.doc(fs,'stato/'+tk),{s:'nuova',n:name.split(' ')[0].slice(0,30),date,time,people,auto,mv:!!moving,at:F.serverTimestamp()})}catch(_){tk=''}}
     await F.addDoc(F.collection(fs,'richieste'),{name,phone,people,date,time,notes:sNotes,source:moving?'Spostamento':mode==='wa'?'WhatsApp':src,stato:'nuova',auto,createdAt:F.serverTimestamp(),...(tk?{tk}:{}),...(moving&&mvTk?{otk:mvTk}:{})});
-    if(!moving&&window.fbq){try{fbq('track','Lead',{content_name:'prenotazione',content_category:mode==='wa'?'whatsapp':auto?'online_confermata':'richiesta',num_items:people})}catch(_){}}
+    if(!moving&&window.fbq){try{fbq('track','Lead',{content_name:'prenotazione',content_category:mode==='wa'?'whatsapp':auto?'online_confermata':'richiesta',num_items:people,...(pc.p?{promo:code}:{})})}catch(_){}}
     if(tk){try{const L=JSON.parse(localStorage.getItem('bo_my')||'[]').filter(x=>x&&x.tk!==tk);L.unshift({tk,date,time,people,name,phone});localStorage.setItem('bo_my',JSON.stringify(L.slice(0,10)))}catch(_){}
       $('#stLink').href='stato.html?id='+tk;$('#myLink').hidden=false}
     $('#stLink').hidden=!tk;$('#stTip').hidden=!tk;
-    const sc=scontoFor(date,time),d=pd(date),txt=`${moving?'SPOSTA da '+fmtD(moving.date)+(moving.time?' '+moving.time:'')+' → ':''}${name} · ${people} pers. · ${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]} alle ${time}${notes?' · '+notes:''} (${src})`;
+    const sc=scontoFor(date,time),d=pd(date),txt=`${moving?'SPOSTA da '+fmtD(moving.date)+(moving.time?' '+moving.time:'')+' → ':''}${name} · ${people} pers. · ${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]} alle ${time}${pc.p?' · PROMO '+code:''}${notes?' · '+notes:''} (${src})`;
     ntfyPing({...{title:moving?(auto?'Spostamento automatico':'Spostamento da confermare'):auto?'Prenotazione online confermata':'Nuova richiesta da confermare',tags:'bell',priority:'high',click:new URL('./gestionaleinterno',location.href).href},message:txt});
     $('#dTitle').textContent=moving?(auto?'Spostamento inviato!':'Richiesta di spostamento inviata!'):mode==='wa'?'Quasi fatto!':auto?'Prenotazione confermata!':'Richiesta inviata!';
     $('#dText').textContent=moving?(auto?'C\'è posto: la tua prenotazione viene spostata in automatico. Se qualcosa non torna ti scriviamo su WhatsApp.':'Ti confermiamo lo spostamento il prima possibile: lo vedi dal link qui sotto. Fino ad allora resta valida la prenotazione di prima.'):mode==='wa'?'Manca solo un passaggio.':auto?'Ti aspettiamo! Per spostarla o annullarla usa il link qui sotto.':'Grazie! Ti confermiamo il tavolo il prima possibile: la conferma la vedi dal link qui sotto.';
-    if(WA_NUM){const msg=`Ciao Black-Out! ${PROMO_WA?'Ho visto '+PROMO_WA+' e vorrei prenotare un tavolo':'Vorrei prenotare un tavolo'}${sc?' (sconto -'+sc+'%'+(scontoNota(date,time)?', '+scontoNota(date,time).replace(/\.$/,''):'')+')':''}:\nNome: ${name}\nGiorno: ${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]}\nOrario: ${time}\nPersone: ${people}${notes?'\nNote: '+notes:''}`;
+    if(WA_NUM){const msg=`Ciao Black-Out! ${PROMO_WA?'Ho visto '+PROMO_WA+' e vorrei prenotare un tavolo':'Vorrei prenotare un tavolo'}${sc?' (sconto -'+sc+'%'+(scontoNota(date,time)?', '+scontoNota(date,time).replace(/\.$/,''):'')+')':''}:\nNome: ${name}\nGiorno: ${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]}\nOrario: ${time}\nPersone: ${people}${pc.p?'\nCodice promo: '+code:''}${notes?'\nNote: '+notes:''}`;
       const u='https://wa.me/'+WA_NUM+'?text='+encodeURIComponent(msg);$('#wa').href=u;$('#wa').hidden=mode!=='wa';$('#waTip').hidden=mode!=='wa';if(mode==='wa')setTimeout(()=>{location.href=u},900)}
-    $('#sum').innerHTML=`<b>${esc(name)}</b><br>${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]} · ${time} · ${people} ${people===1?'persona':'persone'}${sc?'<br><span class="scb">-'+sc+'%</span> sconto · entro 15 min dall’orario'+(scontoNota(date,time)?'<br><small style="color:#a79e8b">'+esc(scontoNota(date,time))+'</small>':''):''}${notes?'<br><span style="color:#a79e8b">'+esc(notes)+'</span>':''}`;
+    $('#sum').innerHTML=`<b>${esc(name)}</b><br>${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]} · ${time} · ${people} ${people===1?'persona':'persone'}${sc?'<br><span class="scb">-'+sc+'%</span> sconto · entro 15 min dall’orario'+(scontoNota(date,time)?'<br><small style="color:#a79e8b">'+esc(scontoNota(date,time))+'</small>':''):''}${promoNo?'<br><small style="color:#a79e8b">'+esc(promoNo)+' Prenotazione fatta senza promo.</small>':''}${pc.p?'<br><span class="scb">PROMO '+esc(code)+'</span> '+esc(pc.p.msg)+'<br><small style="color:#a79e8b">Mostra questa schermata al tavolo.</small>':''}${notes?'<br><span style="color:#a79e8b">'+esc(notes)+'</span>':''}`;
     showCal(!!auto&&mode!=='wa',date,time,people,name,tk?new URL('stato.html?id='+tk,location.href).href:'');
     moving=null;
     $('#flow').hidden=true;$('#back').disabled=true;$('#done').hidden=false;scrollTo({top:0});
