@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Black-Out · Pub a Casamassima · Handmade food &amp; mixology cocktail</title>
-<meta name="description" content="Black-Out, pub a Casamassima in via Dante Alighieri 1H: cucina artigianale e cocktail di mixology. Aperto dal martedì alla domenica, 19:30–00:30. Prenota il tavolo online.">
+<meta name="description" content="Black-Out, pub a Casamassima in via Dante Alighieri 1H: cucina artigianale e cocktail di mixology. Aperto dal martedì alla domenica, 19:30–00:00 (sabato fino all'1:00). Prenota il tavolo online.">
 <meta name="theme-color" content="#0b0a08">
 <meta property="og:title" content="Black-Out · Casamassima">
 <meta property="og:description" content="Handmade food &amp; mixology cocktail. Prenota il tavolo online.">
@@ -16,7 +16,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BarOrPub","name":"Black-Out","image":"logo.png","servesCuisine":["Pub","Cocktail"],
 "address":{"@type":"PostalAddress","streetAddress":"Via Dante Alighieri 1H","addressLocality":"Casamassima","postalCode":"70010","addressRegion":"BA","addressCountry":"IT"},
-"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"19:30","closes":"00:30"}],
+"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday","Sunday"],"opens":"19:30","closes":"00:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"19:30","closes":"01:00"}],
 "hasMenu":"https://www.blackoutpub.it/menu","acceptsReservations":"True",
 "sameAs":["https://www.instagram.com/blackout_casamassima","https://www.facebook.com/blackoutcasamassima"]}
 </script>
@@ -67,7 +67,7 @@ h2::after{content:"";flex:1;height:1px;background:var(--line)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .row2 .btn{min-height:52px;font-size:15.5px;letter-spacing:.02em}
 .menu p{margin:0 0 12px;color:var(--mute)}
-footer{text-align:center;color:var(--mute);font-size:13px;margin-top:40px}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:40px}footer .fl{display:inline-block;margin-bottom:8px;color:var(--gold2);font-weight:700;font-size:14px}
 @media(max-width:360px){.row2{grid-template-columns:1fr}.btn{font-size:16.5px}}
 </style>
 </head>
@@ -84,7 +84,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:40px}
       <a class="btn" id="dlvH" href="https://deliveroo.it/menu/bari/share/barcollo-20?utm_campaign=organic&amp;utm_medium=referrer&amp;utm_source=blackoutpub" target="_blank" rel="noopener" hidden>🛵 CONSEGNA A DOMICILIO SU DELIVEROO</a>
       
     </div>
-    <p class="now" id="now"><i></i><span id="nowT">Mar–Dom 19:30–00:30</span></p>
+    <p class="now" id="now"><i></i><span id="nowT">Mar–Dom 19:30–00:00</span></p>
   </header>
 
   <section>
@@ -129,7 +129,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:40px}
   <section>
     <a class="btn pri" href="prenota.html">PRENOTA UN TAVOLO</a>
   </section>
-  <footer>Black-Out · Handmade food &amp; mixology cocktail · Via Dante Alighieri 1H, Casamassima</footer>
+  <footer><a class="fl" href="chi-siamo.html">Chi siamo e domande frequenti</a><br>Black-Out · Handmade food &amp; mixology cocktail · Via Dante Alighieri 1H, Casamassima</footer>
 </main>
 <script>
 const GG=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'],WK=d=>!CALH.chiusoSett.includes(d);let CALH={chiusoSett:[1],giorni:{}};
@@ -137,11 +137,11 @@ function romeYmd(k){const t=new Date(Date.now()+k*864e5);return new Intl.DateTim
 function OPENk(k){const ds=romeYmd(k),dw=new Date(ds+'T12:00:00').getDay(),g=CALH.giorni[ds];return g&&g.chiuso!==undefined?!g.chiuso:WK(dw)}
 function rome(){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()),g=t=>p.find(x=>x.type===t).value;
   return{d:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(g('weekday')),m:(+g('hour')%24)*60+ +g('minute')}}
-function upd(){const{d,m}=rome(),prev=(d+6)%7,open=(OPENk(0)&&m>=19*60+30)||(OPENk(-1)&&m<30),N=document.getElementById('now');
+function upd(){const{d,m}=rome(),prev=(d+6)%7,open=(OPENk(0)&&m>=19*60+30)||(OPENk(-1)&&prev===6&&m<60),N=document.getElementById('now');
   N.classList.toggle('open',open);
-  let t;if(open)t='<b>Aperto ora</b> · chiude alle 00:30';else if(OPENk(0)&&m<19*60+30)t='Chiuso · apre oggi alle 19:30';else{let k=1;while(k<60&&!OPENk(k))k++;t=`Chiuso · apre ${k===1?'domani':GG[(d+k)%7].toLowerCase()} alle 19:30`}
+  let t;if(open)t='<b>Aperto ora</b> · chiude '+((d===6||m<60)?'all\'1:00':'a mezzanotte');else if(OPENk(0)&&m<19*60+30)t='Chiuso · apre oggi alle 19:30';else{let k=1;while(k<60&&!OPENk(k))k++;t=`Chiuso · apre ${k===1?'domani':GG[(d+k)%7].toLowerCase()} alle 19:30`}
   document.getElementById('nowT').innerHTML=t;
-  document.getElementById('hours').innerHTML=[2,3,4,5,6,0,1].map(i=>`<tr class="${i===d?'today':''}"><td>${GG[i]}</td><td>${WK(i)?'19:30 – 00:30':'<span class="cl">Chiuso</span>'}</td></tr>`).join('')}
+  document.getElementById('hours').innerHTML=[2,3,4,5,6,0,1].map(i=>`<tr class="${i===d?'today':''}"><td>${GG[i]}</td><td>${WK(i)?(i===6?'19:30 – 01:00':'19:30 – 00:00'):'<span class="cl">Chiuso</span>'}</td></tr>`).join('')}
 let ORDC=null;
 function ordVis(){const b=document.getElementById('ordH'),v=document.getElementById('dlvH');if(!b)return;const c=ORDC||{};
   const tm=t=>{const[h,x]=String(t||'0:0').split(':').map(Number);return h*60+(x||0)};let{m}=rome(),k=0;if(m<5*60){m+=1440;k=-1}
