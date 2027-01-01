@@ -144,7 +144,7 @@ addEventListener('load',function(){setTimeout(boConsent,2500)});
         <label>Nome e cognome<input id="name" name="name" autocomplete="name" required maxlength="50"></label>
         <label>Cellulare (WhatsApp)<input id="phone" name="tel" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="es. 333 1234567"></label>
         <label>Richiesta speciale (facoltativa)<textarea id="notes" maxlength="250" placeholder="Allergie, seggiolone, compleanno…"></textarea></label>
-        <label>Codice promo (facoltativo)<input id="promo" name="promo" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="es. GIRO" style="text-transform:uppercase"><small style="display:block;color:#a79e8b;margin-top:6px;font-weight:400">Se hai un codice promo, inseriscilo qui: le condizioni sono nella storia.</small></label>
+        <label>Codice promo (facoltativo)<input id="promo" name="promo" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="es. GIRO" style="text-transform:uppercase"><small id="promoHint" style="display:block;color:#a79e8b;margin-top:6px;font-weight:400;line-height:1.45">Se hai un codice promo, inseriscilo qui: le condizioni sono nella storia.</small></label>
         <label class="hp" aria-hidden="true">Lascia vuoto<input id="web" tabindex="-1" autocomplete="off"></label>
         <fieldset class="mode"><legend>Come vuoi prenotare?</legend>
           <label class="opt"><input type="radio" name="mode" value="online" checked><span><b id="mOnT">Conferma online</b><small id="mOnS">Il tavolo è confermato subito.</small></span></label>
@@ -291,6 +291,13 @@ db().then(async()=>{const s=await F.getDoc(F.doc(fs,'pubblico/calendario'));if(s
 const PROMOS={STASERA:{d:'mercoledì 30 dicembre',until:'2026-12-30T21:30:00+01:00',from:'2026-12-30',to:'2026-12-30',min:1,msg:'Drink omaggio a ogni persona che ordina Blackout, Mucca Pazza o CarBUNara (panino o menù), con un antipasto da dividere ogni 2 persone. Non valido con i menù Beer & Game'},GIRO:{d:'sabato 2 e domenica 3 gennaio',until:'2027-01-01T23:59:00+01:00',from:'2027-01-02',to:'2027-01-03',min:4,msg:'Drink omaggio a ogni persona che ordina Blackout, Mucca Pazza o CarBUNara (panino o menù), con un antipasto da dividere ogni 2 persone. Non valido con i menù Beer & Game'}};
 const promoQ=(new URLSearchParams(location.search).get('codice')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
 if(promoQ&&$('#promo'))$('#promo').value=promoQ;
+const PROMO_HINT_DEF='Se hai un codice promo, inseriscilo qui: le condizioni sono nella storia.';
+function promoHint(){const el=$('#promoHint'),inp=$('#promo');if(!el||!inp)return;const c=(inp.value||'').toUpperCase().replace(/[^A-Z0-9]/g,''),p=PROMOS[c];
+ if(!c){el.textContent=PROMO_HINT_DEF;el.style.color='#a79e8b';return}
+ if(!p){el.textContent='Codice non riconosciuto: controlla le condizioni nella storia.';el.style.color='#a79e8b';return}
+ if(Date.now()>Date.parse(p.until)){el.textContent='Questo codice promo è scaduto.';el.style.color='#a79e8b';return}
+ el.innerHTML='<b style="color:#e9c987">Promo '+c+'</b> · valida '+p.d+' · tavoli da '+p.min+' persone in su<br>'+p.msg+'.';el.style.color='#e6dcc6'}
+if($('#promo')){$('#promo').addEventListener('input',promoHint);promoHint()}
 function promoCheck(code,date,people){if(!code)return{ok:true,p:null};const p=PROMOS[code];if(!p)return{ok:false,e:'Codice promo non valido.'};if(Date.now()>Date.parse(p.until))return{ok:false,e:'Questo codice promo è scaduto.'};if(date<p.from||date>p.to)return{ok:false,e:'Il codice vale solo per '+p.d+'.'};if(people<p.min)return{ok:false,e:'Il codice vale per tavoli da '+p.min+' persone in su.'};return{ok:true,p}}
 $('#f').addEventListener('submit',async e=>{
   e.preventDefault();const err=$('#err');err.textContent='';
